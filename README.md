@@ -124,6 +124,29 @@ the command line (`-r`). A GD-ROM game also needs its disc, the CHD in a
 folder named after its set or its parent's (`ikaruga\gdl-0010.chd`), as
 MAME has it.
 
+The picker shows the games three ways, V (a controller's left shoulder) or
+its View buttons going from one to the next:
+
+- Tiles: a grid of the games with their pictures.
+- Tree: each platform a folder (Hikaru, Gaelco, NAOMI, NAOMI 2, Atomiswave),
+  its merge sets in it (a parent and its clones, as MAME groups them), the
+  games in those. Right (or a click on the arrow, or a double click) opens a
+  folder, Left closes it or goes up to the folder above, Enter opens or
+  closes a folder and launches a game.
+- List: a row a game, in columns: title, ROM (its set name), platform, date
+  and size of its files in the games folders; the merge set and the year
+  with a right click on the header, which hides columns too.
+
+Each row of the tree and the list starts with a small tile: the game's
+picture, else its platform's badge (or the platform's picture,
+`artwork\<its BIOS set>.png`: `hikaru`, `gaelco`, `naomi`, `naomi2`,
+`awbios`). The three follow one order, chosen with S (a controller's right
+shoulder: the next one), the *Sort by* list, or a click on a column's header
+in the list: platform, merge set, ROM, title, year, size or date; Shift+S, the
+button beside the list or a second click on the header reverses it. The view
+and the order are kept for the next start (`VIEW`, `SORT` and
+`SORT_DESCENDING` in the `[Picker]` section of `hikaruloader.ini`).
+
 In a game, Escape (a controller's Guide + B) goes back to the picker; when
 the game was started from the command line, it quits. F9 (Guide + Start)
 quits at once.

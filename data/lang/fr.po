@@ -2083,6 +2083,58 @@ msgid "Game paused - Tab: close the settings"
 msgstr "Jeu en pause - Tab : fermer les paramètres"
 
 #: src/ui/ui_picker.cpp
+msgid "Tiles"
+msgstr "Tuiles"
+
+#: src/ui/ui_picker.cpp
+msgid "Tree"
+msgstr "Arbre"
+
+#: src/ui/ui_picker.cpp
+msgid "List"
+msgstr "Liste"
+
+#: src/ui/ui_picker.cpp
+msgid "Platform"
+msgstr "Plate-forme"
+
+#: src/ui/ui_picker.cpp
+msgid "Merge set"
+msgstr "Merge set"
+
+#: src/ui/ui_picker.cpp
+msgid "ROM"
+msgstr "ROM"
+
+#: src/ui/ui_picker.cpp
+msgid "Title"
+msgstr "Titre"
+
+#: src/ui/ui_picker.cpp
+msgid "Year"
+msgstr "Année"
+
+#: src/ui/ui_picker.cpp
+msgid "Size"
+msgstr "Taille"
+
+#: src/ui/ui_picker.cpp
+msgid "Date"
+msgstr "Date"
+
+#: src/ui/ui_picker.cpp
+msgid "%.1f GB"
+msgstr "%.1f Go"
+
+#: src/ui/ui_picker.cpp
+msgid "%.1f MB"
+msgstr "%.1f Mo"
+
+#: src/ui/ui_picker.cpp
+msgid "%.0f KB"
+msgstr "%.0f Ko"
+
+#: src/ui/ui_picker.cpp
 msgid "Ready"
 msgstr "Prêt"
 
@@ -2095,20 +2147,40 @@ msgid "Incomplete: %u of %u files found"
 msgstr "Incomplet : %u fichiers trouvés sur %u"
 
 #: src/ui/ui_picker.cpp
-msgid "Select a game"
-msgstr "Choisissez un jeu"
+msgid "1 game"
+msgstr "1 jeu"
 
 #: src/ui/ui_picker.cpp
-msgid "Enter: launch   O: game options   Tab: settings   Esc: quit"
-msgstr "Entrée : lancer   O : options du jeu   Tab : paramètres   Échap : quitter"
+msgid "%d games"
+msgstr "%d jeux"
 
 #: src/ui/ui_picker.cpp
-msgid "%d of %d games ready in %d folders"
-msgstr "%d jeux prêts sur %d dans %d dossiers"
+msgid "View"
+msgstr "Vue"
 
 #: src/ui/ui_picker.cpp
-msgid "%d of %d games ready in %s"
-msgstr "%d jeux prêts sur %d dans %s"
+msgid "Sort by"
+msgstr "Trier par"
+
+#: src/ui/ui_picker.cpp
+msgid "Descending"
+msgstr "Décroissant"
+
+#: src/ui/ui_picker.cpp
+msgid "Ascending"
+msgstr "Croissant"
+
+#: src/ui/ui_picker.cpp
+msgid "Shift+S"
+msgstr "Maj+S"
+
+#: src/ui/ui_picker.cpp
+msgid "1 merge set"
+msgstr "1 merge set"
+
+#: src/ui/ui_picker.cpp
+msgid "%d merge sets"
+msgstr "%d merge sets"
 
 #: src/ui/ui_picker.cpp
 msgid "%s: %s"
@@ -2161,6 +2233,22 @@ msgstr "BIOS"
 #: src/ui/ui_picker.cpp
 msgid "Games folders"
 msgstr "Dossiers des jeux"
+
+#: src/ui/ui_picker.cpp
+msgid "Select a game"
+msgstr "Choisissez un jeu"
+
+#: src/ui/ui_picker.cpp
+msgid "Enter: launch   O: game options   V: view   S: sort   Tab: settings   Esc: quit"
+msgstr "Entrée : lancer   O : options du jeu   V : vue   S : tri   Tab : paramètres   Échap : quitter"
+
+#: src/ui/ui_picker.cpp
+msgid "%d of %d games ready in %d folders"
+msgstr "%d jeux prêts sur %d dans %d dossiers"
+
+#: src/ui/ui_picker.cpp
+msgid "%d of %d games ready in %s"
+msgstr "%d jeux prêts sur %d dans %s"
 
 #: src/ui/ui_picker.cpp
 msgid "%s cannot start: some of its files are missing."
@@ -2391,3 +2479,6 @@ msgstr "Chargement de %s..."
 
 #~ msgid "Removes this game's own settings file: the game reads the common settings again."
 #~ msgstr "Supprime le fichier de réglages propre à ce jeu : le jeu relit les réglages communs."
+
+#~ msgid "Enter: launch   O: game options   Tab: settings   Esc: quit"
+#~ msgstr "Entrée : lancer   O : options du jeu   Tab : paramètres   Échap : quitter"

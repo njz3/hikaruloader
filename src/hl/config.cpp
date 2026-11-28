@@ -81,6 +81,14 @@ static const char *elan_lighting_names[NUM_ELAN_LIGHTING] = {
 	"CPU", "GPU"
 };
 
+static const char *picker_view_names[NUM_PICKER_VIEWS] = {
+	"TILES", "TREE", "LIST"
+};
+
+static const char *picker_sort_names[NUM_PICKER_SORTS] = {
+	"PLATFORM", "MERGE_SET", "ROM", "TITLE", "YEAR", "SIZE", "DATE"
+};
+
 static const char *filter_names[NUM_FILTERS] = {
 	"NEAREST", "LINEAR"
 };
@@ -188,6 +196,9 @@ Config::set_defaults ()
 	cfg->log_file = true;
 	cfg->artwork_download = false;
 	cfg->picker_machines = PICKER_HIKARU | PICKER_GAELCO;
+	cfg->picker_view = PICKER_TILES;
+	cfg->picker_sort = SORT_PLATFORM;
+	cfg->picker_descending = false;
 	/* The MIE's Z80 runs, and drives the JVS bus */
 	cfg->dynarec = true;
 	cfg->memory_access = MEMORY_PAGE_TABLE;
@@ -491,6 +502,12 @@ Config::set_value (const char *section, const char *key, const char *value)
 			snprintf (cfg->last_game, sizeof (cfg->last_game), "%s", value);
 		else if (!strcasecmp (key, "MACHINES"))
 			cfg->picker_machines = (unsigned) strtoul (value, NULL, 0) & PICKER_ALL;
+		else if (!strcasecmp (key, "VIEW"))
+			cfg->picker_view = parse_name (value, picker_view_names, NUM_PICKER_VIEWS, cfg->picker_view);
+		else if (!strcasecmp (key, "SORT"))
+			cfg->picker_sort = parse_name (value, picker_sort_names, NUM_PICKER_SORTS, cfg->picker_sort);
+		else if (!strcasecmp (key, "SORT_DESCENDING"))
+			cfg->picker_descending = parse_bool (value);
 	} else if (!strcasecmp (section, "Emulation")) {
 		if (!strcasecmp (key, "CPU_CORE"))
 			cfg->dynarec = strcasecmp (value, "INTERPRETER") != 0;
@@ -951,6 +968,21 @@ Config::save_common ()
 }
 
 bool
+Config::save_picker ()
+{
+	Config disk;
+
+	if (!can_save ())
+		return false;
+	disk.set_defaults ();
+	disk.load ();
+	disk.picker_view = get ()->picker_view;
+	disk.picker_sort = get ()->picker_sort;
+	disk.picker_descending = get ()->picker_descending;
+	return disk.save ();
+}
+
+bool
 Config::use_common_settings ()
 {
 	std::string path = game_file_write (), beside = Paths::base () + "games/" + game_name + ".ini";
@@ -1247,6 +1279,23 @@ Config::write (FILE *fp) const
 	         "# Atomiswave (15 all of them); the others start from the command line\n"
 	         "# (-r). Default: %u\n", def.picker_machines);
 	fprintf (fp, "MACHINES = %u\n", cfg->picker_machines);
+	fprintf (fp,
+	         "\n# How the picker shows the games (V there, or its buttons): TILES, a grid\n"
+	         "# of pictures; TREE, the platforms as folders, their merge sets (a parent\n"
+	         "# and its clones) in them, the games in those; LIST, a row each in\n"
+	         "# columns. Saved by the picker when it changes. Default: %s\n",
+	         picker_view_names[def.picker_view]);
+	fprintf (fp, "VIEW = %s\n", picker_view_names[cfg->picker_view]);
+	fprintf (fp,
+	         "\n# The games' order (S there, or a column's header in the list):\n"
+	         "# PLATFORM (Hikaru, Gaelco, NAOMI, NAOMI 2, Atomiswave), MERGE_SET (the\n"
+	         "# parent's set name), ROM (the set name), TITLE, YEAR, SIZE (its files'\n"
+	         "# in the games folders) or DATE (their last change); ties by title.\n"
+	         "# Default: %s\n", picker_sort_names[def.picker_sort]);
+	fprintf (fp, "SORT = %s\n", picker_sort_names[cfg->picker_sort]);
+	fprintf (fp,
+	         "\n# That order reversed: true or false. Default: %s\n", def.picker_descending ? "true" : "false");
+	fprintf (fp, "SORT_DESCENDING = %s\n", cfg->picker_descending ? "true" : "false");
 
 	fprintf (fp, "\n[Emulation]\n");
 	fprintf (fp,

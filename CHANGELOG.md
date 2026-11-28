@@ -5,6 +5,21 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
+In preparation
+--------------
+
+- The picker shows the games three ways (V, or its View buttons): tiles as
+  before; a tree, each platform a folder (Hikaru, Gaelco, NAOMI, NAOMI 2,
+  Atomiswave), its merge sets (a parent and its clones) in it, the games in
+  those; a list in columns (title, ROM, platform, date, size; merge set and
+  year with a right click on the header). Each row has a small tile with the
+  game's picture, or its platform's badge.
+- The three sorted the same way (S, its Sort by list, or a column's header in
+  the list): by platform, merge set, ROM, title, year, size or date of the
+  game's files, ascending or descending (Shift+S). The view and the order are
+  kept in hikaruloader.ini (`[Picker]` `VIEW`, `SORT`, `SORT_DESCENDING`).
+
+
 0.8.16 (2026-11-25)
 -------------------
 

@@ -2080,6 +2080,58 @@ msgid "Game paused - Tab: close the settings"
 msgstr ""
 
 #: src/ui/ui_picker.cpp
+msgid "Tiles"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Tree"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "List"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Platform"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Merge set"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "ROM"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Title"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Year"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Size"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Date"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "%.1f GB"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "%.1f MB"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "%.0f KB"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
 msgid "Ready"
 msgstr ""
 
@@ -2092,19 +2144,39 @@ msgid "Incomplete: %u of %u files found"
 msgstr ""
 
 #: src/ui/ui_picker.cpp
-msgid "Select a game"
+msgid "1 game"
 msgstr ""
 
 #: src/ui/ui_picker.cpp
-msgid "Enter: launch   O: game options   Tab: settings   Esc: quit"
+msgid "%d games"
 msgstr ""
 
 #: src/ui/ui_picker.cpp
-msgid "%d of %d games ready in %d folders"
+msgid "View"
 msgstr ""
 
 #: src/ui/ui_picker.cpp
-msgid "%d of %d games ready in %s"
+msgid "Sort by"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Descending"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Ascending"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Shift+S"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "1 merge set"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "%d merge sets"
 msgstr ""
 
 #: src/ui/ui_picker.cpp
@@ -2157,6 +2229,22 @@ msgstr ""
 
 #: src/ui/ui_picker.cpp
 msgid "Games folders"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Select a game"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "Enter: launch   O: game options   V: view   S: sort   Tab: settings   Esc: quit"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "%d of %d games ready in %d folders"
+msgstr ""
+
+#: src/ui/ui_picker.cpp
+msgid "%d of %d games ready in %s"
 msgstr ""
 
 #: src/ui/ui_picker.cpp

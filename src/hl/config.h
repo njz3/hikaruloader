@@ -70,6 +70,27 @@ enum {
 	PICKER_ALL	= 15
 };
 
+/* [Picker] VIEW: how the picker shows the games */
+enum PickerView {
+	PICKER_TILES,		/* a grid of tiles with their pictures */
+	PICKER_TREE,		/* platform, merge set, game, as folders */
+	PICKER_LIST,		/* a row each, in columns */
+	NUM_PICKER_VIEWS
+};
+
+/* [Picker] SORT: the games' order, ascending unless SORT_DESCENDING; ties
+ * by title, then by set name */
+enum PickerSort {
+	SORT_PLATFORM,		/* Hikaru, Gaelco, NAOMI, NAOMI 2, Atomiswave */
+	SORT_MERGE_SET,		/* the parent's set name (its own for a parent) */
+	SORT_ROM,		/* the game's set name */
+	SORT_TITLE,
+	SORT_YEAR,
+	SORT_SIZE,		/* its files' in the games folders */
+	SORT_DATE,		/* its files' last change */
+	NUM_PICKER_SORTS
+};
+
 /* ASPECT_RATIO, as linuxloader, Supermodel, Flycast and sm2-emu name it
  * (hl/aspect.h): the frame the picture is shown in, and how it fills it */
 enum Aspect {
@@ -210,6 +231,10 @@ public:
 	/* The settings now into hikaruloader.ini, but those the game's file
 	 * sets, which keep their common value there */
 	static bool	 save_common ();
+	/* The picker's view and order into hikaruloader.ini, the rest of the
+	 * file as it is on disk (what the settings window changed unsaved
+	 * stays unsaved) */
+	static bool	 save_picker ();
 	/* The common settings back for the game: its file removed, or, with a
 	 * write directory and a file beside the program (never changed), one
 	 * without settings over it in the write directory */
@@ -325,6 +350,11 @@ public:
 	/* The machines whose games the picker lists, bits: PICKER_HIKARU...
 	 * (the others start from the command line) */
 	unsigned	picker_machines;
+	/* The picker's view (PickerView) and order (PickerSort), chosen with
+	 * its own buttons: saved by save_picker () */
+	int		picker_view;
+	int		picker_sort;
+	bool		picker_descending;
 
 	/* [Emulation] */
 	bool		dynarec;	/* the CPUs' dynamic recompilers, or
