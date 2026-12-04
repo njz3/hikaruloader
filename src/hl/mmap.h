@@ -184,6 +184,11 @@ public:
 	};
 	bool	window (uint32_t addr, Window *win);
 
+	/* The ROM (add_rom ()) that reads at addr find, by its name; NULL
+	 * when it is not one. A write there is lost, as on the board (the
+	 * CPUs log it as such, not as an error) */
+	const char *rom_at (uint32_t addr);
+
 	Machine *mach;
 
 private:

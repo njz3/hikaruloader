@@ -1974,12 +1974,15 @@ sh4_fetch (Sh4 *ctx, uint32_t addr, uint16_t *inst)
 /* Logs an access nothing answered. A loop over unmapped memory would log
  * millions of lines, each flushed (SGNASCAR's loader copies 16 MB past its
  * ROM window, to fill the RAM up): the first accesses of each MB are logged,
- * then only the 1024th, 2048th, 4096th... All of them with -v. */
+ * then only the 1024th, 2048th, 4096th... All of them with -v. A write into
+ * a ROM is no error: lost, as on the board (SGNASCAR writes through two NULL
+ * pointers at its start, into the boot ROM at 0, 4 and 34): said so */
 static void
 log_unhandled (Sh4 *ctx, bool write, unsigned size, uint32_t addr, uint64_t val)
 {
 	uint64_t num = ++ctx->unhandled[addr >> 20];
 	char count[96] = "";
+	const char *rom;
 
 	if (!hl_verbosity && num > 8 && (num < 1024 || (num & (num - 1))))
 		return;
@@ -1989,7 +1992,10 @@ log_unhandled (Sh4 *ctx, bool write, unsigned size, uint32_t addr, uint64_t val)
 	else if (num > 8)
 		snprintf (count, sizeof (count), " (%llu to %03Xxxxxx so far)",
 		          (unsigned long long) num, addr >> 20);
-	if (write) {
+	if (write && (rom = ((hl::Cpu *) ctx)->mmap->rom_at (addr & ADDR_MASK)) != NULL) {
+		HL_PRINT ("%s : W%d @%08X = %llX into the ROM %s: lost, as on the board%s", ctx->debug_string (),
+		          8*size, addr, (unsigned long long) val, rom, count);
+	} else if (write) {
 		HL_CPU_ERROR (ctx, "unhandled W%d @%08X = %llX%s", 8*size, addr,
 		              (unsigned long long) val, count);
 	} else {

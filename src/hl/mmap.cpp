@@ -651,6 +651,14 @@ Mmap::window (uint32_t addr, Window *win)
 	return true;
 }
 
+const char *
+Mmap::rom_at (uint32_t addr)
+{
+	Region *region = find (addr, HL_REGION_R);
+
+	return region && region->buf && !(region->flags & HL_REGION_W) ? region->name.c_str () : NULL;
+}
+
 int
 Mmap::get (unsigned size, uint32_t addr, void *data)
 {

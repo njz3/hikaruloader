@@ -1078,7 +1078,11 @@ When something goes wrong
 - The game asks for its settings at each start, or shows an error about its
   EEPROM: check that the program can write its `nvram` folder (or the write
   directory).
-- Anything else: `hikaruloader.log` tells what happened.
+- Anything else: `hikaruloader.log` tells what happened. Its `ERROR` lines
+  are what the emulation did not do (an unhandled read or write: the
+  address, the CPU's PC and PR); a game's write into a ROM, which the board
+  loses as well, is only noted (`into the ROM BOOTROM/M: lost, as on the
+  board`).
 
 
 Valkyrie
