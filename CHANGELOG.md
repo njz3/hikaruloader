@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.17 (2026-12-04)
+-------------------
 
 - The picker shows the games three ways (V, or its View buttons): tiles as
   before; a tree, each platform a folder (Hikaru, Gaelco, NAOMI, NAOMI 2,
