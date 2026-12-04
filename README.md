@@ -306,8 +306,9 @@ neutral (drive in a game without one). Both kinds can be bound at once.
 The whole rule, scenario by scenario: [SPECS.md](https://github.com/njz3/hikaruloader/blob/main/SPECS.md). F355's wing
 paddles are Shift up and Shift down themselves (its H then only by an H
 shifter's buttons; the game offers its H, with no reverse, in its SIMULATOR
-level, on a deluxe cabinet alone: the twin cabinet's levels have the
-automatic and the paddles); its assist switches SC, TC, ABS and IBS are buttons 1
+level, on a deluxe cabinet alone, the twin sets on 4 boards too (*NAOMI
+boards*, below): the twin cabinet's levels have the automatic and the
+paddles); its assist switches SC, TC, ABS and IBS are buttons 1
 to 4, its clutch `Clutch`. Initial D's lever, which springs back, is the
 same two rows, read as they are pressed. The Controls tab's *Gear lever*:
 *Neutral between gears*, a shift from a gear to another (by Shift up and
@@ -406,9 +407,17 @@ effect at once.
   its mode and its place on the desktop, or AUTO. In the file, `SCREEN_1_DISPLAY` to `SCREEN_3_DISPLAY`:
   a part of its name (`DELL`), `INDEX:1` counting from 0, or the number of its `DISPLAY` device
   (`2`); the log lists the monitors at its start.
+- *NAOMI boards* (`NAOMI_BOARDS` in `[Emulation]`), in the *Game* tab of the game's options
+  (O in the picker) or while it runs, for the games that also run on a deluxe cabinet: Ferrari
+  F355 Challenge Twin and F355 Challenge 2 (`f355twin`, `f355twn2`), 2 boards their twin
+  cabinet's, 4 a deluxe one's with three screens (the board 1 without one, then the left, middle
+  and right screens, as F355 Challenge deluxe). The game's CABINET TYPE (TWIN, DELUXE) is set to
+  match at each start: no need to change it in its test menu. Saved for the game alone, taken at
+  its next start; its three screens then have *Several boards* and *Screens' view* as the
+  deluxe's.
 - *Screens' view (hack)* (`MULTI_SCREEN_VIEW`), in the same tab, for the deluxe cabinets of
-  three screens whose views are measured (Ferrari F355 Challenge deluxe, Airline Pilots, Sega
-  Strike Fighter), side by side or in windows, applied at once. Their side views are turned for
+  three screens whose views are measured (Ferrari F355 Challenge deluxe, and the Twin and 2 on
+  4 boards, Airline Pilots, Sega Strike Fighter), side by side or in windows, applied at once. Their side views are turned for
   the cabinet's monitors, set at an angle, and for their edges: on flat screens side by side, a
   gap between the pictures in 4:3, an overlap once `WIDESCREEN` widens them. `CABINET` (the
   default) leaves them so; `JOINED` turns their 3D to meet the middle picture's edges, for

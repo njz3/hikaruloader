@@ -361,6 +361,7 @@ Game::create (GameList *game_list, const char *path, const char *name, const cha
 			snprintf (game->g2_board, sizeof (game->g2_board), "%s", text);
 		game->naomi2 = json_is_true (json_object_get (entry->root, "naomi2"));
 		game->boards = (unsigned) json_integer_value (json_object_get (entry->root, "boards"));
+		game->own_boards = game->boards;
 		game->network_boards = (unsigned) json_integer_value (json_object_get (entry->root, "network_boards"));
 		game->net_dimm = json_is_true (json_object_get (entry->root, "net_dimm"));
 		game->motion_pc = json_is_true (json_object_get (entry->root, "motion_pc"));
@@ -401,6 +402,23 @@ Game::create (GameList *game_list, const char *path, const char *name, const cha
 			for (size_t k = 0; k < json_array_size (share); k++)
 				if (json_is_string (json_array_get (share, k)))
 					game->view_share.push_back ((uint32_t) strtoul (json_string_value (json_array_get (share, k)), NULL, 16));
+
+			/* Each set its own, as "boards" and "screens" (the preview
+			 * f355twinp, without a backup saying it is alone, waits
+			 * for a linked cabinet) */
+			json_t *deluxe = json_object_get (entry->root, "deluxe");
+
+			if (json_is_integer (json_object_get (deluxe, "boards"))) {
+				json_t *screens = json_object_get (deluxe, "screens"), *dview = json_object_get (deluxe, "screen_view");
+
+				game->deluxe_boards = (unsigned) json_integer_value (json_object_get (deluxe, "boards"));
+				for (size_t k = 0; k < json_array_size (screens) && k < 4; k++)
+					game->deluxe_screens[game->num_deluxe_screens++] = (unsigned) json_integer_value (json_array_get (screens, k));
+				if (json_is_number (json_object_get (dview, "focal"))) {
+					game->deluxe_view_focal = (float) json_number_value (json_object_get (dview, "focal"));
+					game->deluxe_view_yaw = (float) json_number_value (json_object_get (dview, "yaw"));
+				}
+			}
 		}
 		{
 			json_t *screens = json_object_get (entry->root, "screens");
@@ -435,6 +453,23 @@ Game::create (GameList *game_list, const char *path, const char *name, const cha
 	if (ret)
 		destroy (game);
 	return game;
+}
+
+bool
+Game::use_cabinet (unsigned count)
+{
+	unsigned k;
+
+	if (!deluxe_boards || count != deluxe_boards)
+		return false;
+	boards = deluxe_boards;
+	num_screens = num_deluxe_screens;
+	for (k = 0; k < 4; k++)
+		screens[k] = deluxe_screens[k];
+	view_focal = deluxe_view_focal;
+	view_yaw = deluxe_view_yaw;
+	view_share.clear ();
+	return true;
 }
 
 /* A file's "region", as the bit of a game's header */

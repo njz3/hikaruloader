@@ -208,6 +208,7 @@ Config::set_defaults ()
 	cfg->sh4_clock = 150;
 	cfg->naomi_sh4_clock = 200;
 	cfg->invert_stick_y = false;
+	cfg->naomi_boards = 0;
 	/* The country the board's EEPROM holds */
 	cfg->region = 2;	/* Export */
 	/* The simulations, which every game plays with */
@@ -519,6 +520,8 @@ Config::set_value (const char *section, const char *key, const char *value)
 			cfg->naomi_sh4_clock = (unsigned) MAX2 (20, MIN2 (200, atoi (value)));
 		else if (!strcasecmp (key, "INVERT_STICK_Y"))
 			cfg->invert_stick_y = parse_bool (value);
+		else if (!strcasecmp (key, "NAOMI_BOARDS"))
+			cfg->naomi_boards = !strcasecmp (value, "AUTO") ? 0 : (unsigned) MAX2 (0, MIN2 (4, atoi (value)));
 		else if (!strcasecmp (key, "REGION"))
 			cfg->region = parse_name (value, region_names, (int) NUMELEM (region_names), cfg->region + 1) - 1;
 		else if (!strcasecmp (key, "IO_BOARD_PROGRAM"))
@@ -1326,6 +1329,16 @@ Config::write (FILE *fp) const
 	         "# a game's own setting, saved for it alone). Default: %s\n",
 	         bool_name (def.invert_stick_y));
 	fprintf (fp, "INVERT_STICK_Y = %s\n", bool_name (cfg->invert_stick_y));
+	fprintf (fp,
+	         "\n# The NAOMI boards of a game's cabinet, for the games that run on two\n"
+	         "# (F355 Challenge Twin and 2: their twin cabinet's 2, a deluxe one's 4,\n"
+	         "# three screens; a game's own setting, saved for it alone): AUTO its\n"
+	         "# own; a count it has no cabinet of, its own too. Its menu's cabinet\n"
+	         "# (TWIN, DELUXE) set to match. From the game's start. Default: AUTO\n");
+	if (cfg->naomi_boards)
+		fprintf (fp, "NAOMI_BOARDS = %u\n", cfg->naomi_boards);
+	else
+		fprintf (fp, "NAOMI_BOARDS = AUTO\n");
 	fprintf (fp,
 	         "\n# The board's country, which the games read for their language and\n"
 	         "# texts: AUTO, the one its EEPROM holds (the BIOS's COUNTRY SETTING);\n"

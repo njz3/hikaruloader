@@ -295,6 +295,22 @@ msgid "Takes effect at the next start."
 msgstr "Prise en compte au prochain lancement."
 
 #: src/ui/ui_common.cpp
+msgid "%d boards, the game's own cabinet"
+msgstr "%d cartes, la borne d'origine du jeu"
+
+#: src/ui/ui_common.cpp
+msgid "%d boards, a deluxe cabinet of %d screens"
+msgstr "%d cartes, une borne deluxe à %d écrans"
+
+#: src/ui/ui_common.cpp
+msgid "NAOMI boards"
+msgstr "Cartes NAOMI"
+
+#: src/ui/ui_common.cpp
+msgid "The cabinet in the game's settings (TWIN, DELUXE) is set to match at each start."
+msgstr "Le type de borne des réglages du jeu (TWIN, DELUXE) est mis en accord à chaque lancement."
+
+#: src/ui/ui_common.cpp
 msgid "Invert the stick's up and down"
 msgstr "Inverser le haut et le bas du manche"
 

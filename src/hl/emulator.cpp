@@ -237,6 +237,19 @@ Emulator::game_has_views ()
 }
 
 bool
+Emulator::game_cabinets (int *own_boards, int *deluxe_boards, int *deluxe_screens)
+{
+	const Game *game = running_machine ? running_machine->game : NULL;
+
+	if (!game || !game->deluxe_boards)
+		return false;
+	*own_boards = (int) (game->own_boards ? game->own_boards : 1);
+	*deluxe_boards = (int) game->deluxe_boards;
+	*deluxe_screens = (int) (game->num_deluxe_screens ? game->num_deluxe_screens : game->deluxe_boards);
+	return true;
+}
+
+bool
 Emulator::load_game (const char *name, const char *log_path)
 {
 	char message[512] = "", folders[2048];

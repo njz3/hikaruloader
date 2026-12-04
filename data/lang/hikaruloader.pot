@@ -292,6 +292,22 @@ msgid "Takes effect at the next start."
 msgstr ""
 
 #: src/ui/ui_common.cpp
+msgid "%d boards, the game's own cabinet"
+msgstr ""
+
+#: src/ui/ui_common.cpp
+msgid "%d boards, a deluxe cabinet of %d screens"
+msgstr ""
+
+#: src/ui/ui_common.cpp
+msgid "NAOMI boards"
+msgstr ""
+
+#: src/ui/ui_common.cpp
+msgid "The cabinet in the game's settings (TWIN, DELUXE) is set to match at each start."
+msgstr ""
+
+#: src/ui/ui_common.cpp
 msgid "Invert the stick's up and down"
 msgstr ""
 

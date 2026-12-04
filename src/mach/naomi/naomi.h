@@ -1469,6 +1469,9 @@ public:
 	void	 link_settings ();
 	/* A fresh save: see naomi-comm.cpp */
 	void	 watch_link_settings ();
+	/* A game of two cabinets (hl::Game::deluxe_boards): the one its
+	 * settings hold, the boards' */
+	void	 cabinet_settings ();
 	/* A byte of a record of the EEPROM, or of the backup memory's: false
 	 * when the game has not written that record yet */
 	bool	 eeprom_write (unsigned offs, uint8_t val);

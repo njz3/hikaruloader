@@ -368,6 +368,10 @@ public:
 	static unsigned	 sh4_clock_mhz ();
 	unsigned	naomi_sh4_clock; /* the NAOMI's and Atomiswave's, as it */
 	bool		invert_stick_y; /* The analog sticks' up and down */
+	/* A NAOMI game's boards when it runs on a deluxe cabinet too
+	 * (hl::Game::use_cabinet ()): that cabinet's count, else 0 its own;
+	 * at the game's start */
+	unsigned	naomi_boards;
 	static unsigned	 naomi_sh4_clock_mhz ();
 	int		region;		/* the board's country: -1 the EEPROM's
 					 * own, else 0 Japan, 1 USA, 2 Export,

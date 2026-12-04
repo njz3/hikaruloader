@@ -152,8 +152,23 @@ public:
 	/* The board on the G2 bus's outside (games.json "g2_board"), by its
 	 * Sega number; "": none */
 	char g2_board[16] = "";
-	/* The boards of its cabinet, linked (multiboard); 0: one */
+	/* The boards of its cabinet, linked (multiboard); 0: one. Its own
+	 * cabinet's, or the deluxe one's use_cabinet () took */
 	unsigned boards = 0;
+	/* Its own cabinet's, as games.json "boards" */
+	unsigned own_boards = 0;
+	/* The deluxe cabinet it also runs on (games.json "deluxe", each set
+	 * its own: F355 Challenge Twin and 2, four boards, three screens):
+	 * its boards (0: none), those with a monitor, its views (as "screens"
+	 * and "screen_view" below) */
+	unsigned deluxe_boards = 0;
+	unsigned deluxe_screens[4] = { 0, 0, 0, 0 };
+	unsigned num_deluxe_screens = 0;
+	float deluxe_view_focal = 0, deluxe_view_yaw = 0;
+	/* [Emulation] NAOMI_BOARDS: the deluxe cabinet in place of its own
+	 * (its boards, screens and views) when boards is its count; true when
+	 * taken */
+	bool use_cabinet (unsigned boards);
 	/* Complete systems on a ring of communication boards in one cabinet
 	 * (Driving Simulator: three), each with its cartridge; 0: none */
 	unsigned network_boards = 0;

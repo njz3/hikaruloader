@@ -72,6 +72,9 @@ public:
 	static bool game_has_stick ();
 	/* The game running has its screens' views measured (MULTI_SCREEN_VIEW) */
 	static bool game_has_views ();
+	/* The game running runs on a deluxe cabinet too (NAOMI_BOARDS): its own
+	 * cabinet's boards, the deluxe one's and its monitors; false when not */
+	static bool game_cabinets (int *own_boards, int *deluxe_boards, int *deluxe_screens);
 	/* Frees the machine and its game, for the picker's next one */
 	void	 unload_game ();
 

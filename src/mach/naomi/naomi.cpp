@@ -1717,9 +1717,15 @@ Naomi::on_save_state (hl::State *state)
 Naomi *
 Naomi::create (hl::Game *game)
 {
-	Naomi *naomi = new Naomi (game);
-	unsigned count = game->boards ? game->boards : 1, i;
+	Naomi *naomi;
+	unsigned count, i;
 	const char *forced = getenv ("HR_NAOMI_BOARDS");
+
+	/* NAOMI_BOARDS: a deluxe cabinet the game also runs on */
+	if (hl::Config::get ()->naomi_boards && game->use_cabinet (hl::Config::get ()->naomi_boards))
+		HL_PRINT ("naomi: the deluxe cabinet, %u boards (NAOMI_BOARDS)", game->boards);
+	naomi = new Naomi (game);
+	count = game->boards ? game->boards : 1;
 
 	if (game->network_boards > 1) {
 		count = game->network_boards;
@@ -1766,6 +1772,7 @@ Naomi::create (hl::Game *game)
 	else
 		naomi->master ()->configure_eeprom ();
 	naomi->master ()->link_settings ();
+	naomi->master ()->cabinet_settings ();
 	naomi->start_threads ();
 	return naomi;
 }

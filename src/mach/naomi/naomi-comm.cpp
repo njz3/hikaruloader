@@ -614,6 +614,16 @@ title_starts (const char *title, const char *name)
 	return !strncmp (title, name, strlen (name));
 }
 
+/* The cartridge's Japanese title, its trailing spaces left out */
+static void
+cart_title (Board *b, char title[33])
+{
+	memcpy (title, b->rom_image->ptr (0x30), 32);
+	title[32] = 0;
+	for (int i = 31; i >= 0 && title[i] == ' '; i--)
+		title[i] = 0;
+}
+
 /* node: -1 no link, 0 the master, else a slave's number. False when a record
  * the game has not written yet was wanted */
 static bool
@@ -623,11 +633,7 @@ apply_game_settings (Board *b, int node, bool satellite)
 	const char *game = b->game->name;
 	bool ok = true;
 
-	memcpy (title, b->rom_image->ptr (0x30), 32);
-	title[32] = 0;
-	/* The trailing spaces do not count */
-	for (int i = 31; i >= 0 && title[i] == ' '; i--)
-		title[i] = 0;
+	cart_title (b, title);
 
 	if (title_is (title, "ALIEN FRONT")) {
 		/* A master or a slave: no setting without the link, the
@@ -693,6 +699,30 @@ apply_game_settings (Board *b, int node, bool satellite)
 		ok = b->eeprom_write (0x34, (uint8_t) node);
 	}
 	return ok;
+}
+
+/* A game that runs on two cabinets (games.json "deluxe"): the one its backup
+ * holds set to the boards it has, whatever LINK is, as the cabinet's operator
+ * sets it in the game's menu (NAOMI_BOARDS). F355 Challenge Twin and 2:
+ * DELUXE with three screens (the board 1 and three more), else TWIN; their
+ * default backup (data/naomi) has the record */
+void
+Board::cabinet_settings ()
+{
+	char title[33];
+
+	if (index || is_atomiswave || !game->deluxe_boards)
+		return;
+	cart_title (this, title);
+	if (title_is (title, "F355 CHALLENGE JAPAN")) {
+		const bool deluxe = machine->boards.size () >= 3;
+
+		if (flash_write (0x233, deluxe ? 0 : 1))
+			HL_PRINT ("naomi: the game's cabinet set to %s (%u boards)", deluxe ? "DELUXE" : "TWIN",
+			          (unsigned) machine->boards.size ());
+		else
+			HL_PRINT ("naomi: no settings in the backup yet: the cabinet set in the game's menu");
+	}
 }
 
 /* Now and, the game having no record yet, each second until there is one */

@@ -285,7 +285,30 @@ struct Picker
     // What its Game tab shows, from games.json: its monitors (the "screens"
     // listed, else its boards), an analog stick among its controls, its
     // screens' views measured ("screen_view"); each field the game's, else
-    // its parent's, as hl::GameControls and hl::Game take them
+    // its parent's, as hl::GameControls and hl::Game take them. A game of
+    // two cabinets ("deluxe", the set's own): their boards, the monitors and
+    // views those of the one its settings choose (NAOMI_BOARDS)
+    ui::GameTabFacts gameTabFacts(int index) const
+    {
+        ui::GameTabFacts facts;
+        gameTabFacts(index, &facts.screens, &facts.stick, &facts.views);
+        const hl::GameEntry &g = game(entries[index]);
+        json_t *own = g.root ? json_object_get(g.root, "boards") : nullptr;
+        json_t *deluxe = g.root ? json_object_get(g.root, "deluxe") : nullptr;
+        if (!json_is_integer(json_object_get(deluxe, "boards")))
+            return facts;
+        json_t *screens = json_object_get(deluxe, "screens");
+        facts.ownBoards = json_is_integer(own) ? (int)json_integer_value(own) : 1;
+        facts.deluxeBoards = (int)json_integer_value(json_object_get(deluxe, "boards"));
+        facts.deluxeScreens = json_array_size(screens) > 0 ? (int)json_array_size(screens) : facts.deluxeBoards;
+        if (hl::Config::get()->naomi_boards == (unsigned)facts.deluxeBoards)
+        {
+            facts.screens = facts.deluxeScreens;
+            facts.views = facts.screens > 1 && json_is_number(json_object_get(json_object_get(deluxe, "screen_view"), "focal"));
+        }
+        return facts;
+    }
+
     void gameTabFacts(int index, int *screens, bool *stick, bool *views) const
     {
         const hl::GameEntry &g = game(entries[index]);
@@ -1342,10 +1365,7 @@ bool ui::Interface::pick_game (hl::GameList *list, char *name, size_t size, cons
             if (p->gameSettings >= 0)
             {
                 bool open = true;
-                int screens;
-                bool stick, views;
-                p->gameTabFacts(p->gameSettings, &screens, &stick, &views);
-                ui::drawGameSettings(&open, p->game(p->entries[p->gameSettings]).description, screens, stick, views);
+                ui::drawGameSettings(&open, p->game(p->entries[p->gameSettings]).description, p->gameTabFacts(p->gameSettings));
                 // A controller's B closes them too, unsaved, but first a list opened in them
                 if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) && !p->popupWasOpen)
                     open = false;

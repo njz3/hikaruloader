@@ -18,6 +18,12 @@ In preparation
   the list): by platform, merge set, ROM, title, year, size or date of the
   game's files, ascending or descending (Shift+S). The view and the order are
   kept in hikaruloader.ini (`[Picker]` `VIEW`, `SORT`, `SORT_DESCENDING`).
+- Ferrari F355 Challenge Twin and F355 Challenge 2 can run on a deluxe
+  cabinet of 4 boards and three screens, as real ones do: the game's options,
+  Game tab, *NAOMI boards* (`NAOMI_BOARDS`). Their CABINET TYPE is set to
+  DELUXE (TWIN with 2 boards) at each start, no test menu to visit; the three
+  screens side by side or in windows, joined by *Screens' view* as the
+  deluxe's.
 
 
 0.8.16 (2026-11-25)

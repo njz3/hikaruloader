@@ -181,12 +181,29 @@ void restartNote(bool inGame)
 
 void wrappedNote(const char *text);
 
-// The options of the game running: its screens, for a cabinet of several
-void drawGameTab(int screens, bool stick, bool views)
+// The options of the game running: its boards, its screens, for a cabinet of several
+void drawGameTab(const GameTabFacts &facts, bool inGame)
 {
     hl::Config *cfg = hl::Config::get ();
     bool saved = false;
+    const int screens = facts.screens;
+    const bool stick = facts.stick, views = facts.views;
 
+    // NAOMI_BOARDS: a game that also runs on a deluxe cabinet (F355 Challenge Twin and 2)
+    if (facts.deluxeBoards > 0)
+    {
+        char own[128], deluxe[128];
+        snprintf(own, sizeof(own), tr("%d boards, the game's own cabinet"), facts.ownBoards);
+        snprintf(deluxe, sizeof(deluxe), tr("%d boards, a deluxe cabinet of %d screens"), facts.deluxeBoards, facts.deluxeScreens);
+        const char *labels[] = {own, deluxe};
+        int choice = cfg->naomi_boards == (unsigned)facts.deluxeBoards ? 1 : 0;
+        if (ImGui::Combo(tr("NAOMI boards"), &choice, labels, IM_ARRAYSIZE(labels)))
+            cfg->naomi_boards = choice ? (unsigned)facts.deluxeBoards : 0;
+        wrappedNote(tr("The cabinet in the game's settings (TWIN, DELUXE) is set to match at each start."));
+        restartNote(inGame);
+        if (screens > 1 || stick)
+            ImGui::Separator();
+    }
     if (stick)
     {
         ImGui::Checkbox(tr("Invert the stick's up and down"), &cfg->invert_stick_y);
@@ -1124,9 +1141,18 @@ void drawSettings(bool *open, bool inGame)
             ImGui::EndTabItem();
         }
         // Only when the game running has options of its own
-        if (inGame && (hl::Emulator::game_screens() > 1 || hl::Emulator::game_has_stick()) && ImGui::BeginTabItem(tr("Game")))
+        GameTabFacts facts;
+        if (inGame)
         {
-            drawGameTab(hl::Emulator::game_screens(), hl::Emulator::game_has_stick(), hl::Emulator::game_has_views());
+            facts.screens = hl::Emulator::game_screens();
+            facts.stick = hl::Emulator::game_has_stick();
+            facts.views = hl::Emulator::game_has_views();
+            if (!hl::Emulator::game_cabinets(&facts.ownBoards, &facts.deluxeBoards, &facts.deluxeScreens))
+                facts.deluxeBoards = 0;
+        }
+        if (inGame && facts.any() && ImGui::BeginTabItem(tr("Game")))
+        {
+            drawGameTab(facts, true);
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(tr("Enhancements")))
@@ -1196,7 +1222,7 @@ void drawSettings(bool *open, bool inGame)
     ImGui::End();
 }
 
-void drawGameSettings(bool *open, const char *description, int screens, bool stick, bool views)
+void drawGameSettings(bool *open, const char *description, const GameTabFacts &facts)
 {
     const char *game = hl::Config::game();
     char title[256];
@@ -1231,9 +1257,9 @@ void drawGameSettings(bool *open, const char *description, int screens, bool sti
             drawDisplayTab();
             ImGui::EndTabItem();
         }
-        if ((screens > 1 || stick) && ImGui::BeginTabItem(tr("Game")))
+        if (facts.any() && ImGui::BeginTabItem(tr("Game")))
         {
-            drawGameTab(screens, stick, views);
+            drawGameTab(facts, false);
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(tr("Enhancements")))
