@@ -755,8 +755,8 @@ msgid "Volume"
 msgstr "Volume"
 
 #: src/ui/ui_common.cpp
-msgid "The changes take effect as soon as the game goes on."
-msgstr "Les changements s'appliquent dès que le jeu reprend."
+msgid "100 %: the board's own level. Over it the sound is amplified, a limiter keeping its peaks under full scale, without clipping: for the quiet games, set in their own options. The changes take effect as soon as the game goes on."
+msgstr "100 % : le niveau de la carte elle-même. Au-delà, le son est amplifié, un limiteur gardant ses crêtes sous la pleine échelle, sans saturer : pour les jeux discrets, à régler dans leurs propres options. Les changements s'appliquent dès que le jeu reprend."
 
 #: src/ui/ui_common.cpp
 msgid "The board's setting"
@@ -2498,3 +2498,6 @@ msgstr "Chargement de %s..."
 
 #~ msgid "Enter: launch   O: game options   Tab: settings   Esc: quit"
 #~ msgstr "Entrée : lancer   O : options du jeu   Tab : paramètres   Échap : quitter"
+
+#~ msgid "The changes take effect as soon as the game goes on."
+#~ msgstr "Les changements s'appliquent dès que le jeu reprend."

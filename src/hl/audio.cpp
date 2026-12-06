@@ -16,6 +16,7 @@
  * along with Hikaruloader.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -153,6 +154,9 @@ Audio::close ()
 		SDL_CloseAudioDevice (dev);
 		if (underruns || drops)
 			HL_PRINT ("audio: ran dry %u times, %u frames of sound dropped", underruns, drops);
+		if (limiter.limited)
+			HL_PRINT ("audio: %llu frames brought down by the limiter, to %.1f dB at the most",
+			          (unsigned long long) limiter.limited, 20.0 * log10 ((double) limiter.lowest));
 	}
 	dev = 0;
 	tried = false;
@@ -214,6 +218,7 @@ Audio::open ()
 	out_channels = have.channels;
 	out_rate = (unsigned) have.freq;
 	lfe_k = 1.0f - expf (-2.0f * 3.14159265f * 120.0f / (float) out_rate);
+	limiter.reset (out_channels, out_rate);
 	underruns = drops = 0;
 	in_channels = 0;
 	HL_PRINT ("audio: %s, %u Hz, %u ms of latency", layouts[out_channels].name, out_rate, lead_ms);
@@ -258,19 +263,58 @@ Audio::write_wav_header ()
 
 /* The rear's share of a fold to the front: -3 dB, as the surround downmixes
  * have it. The board never sums its two sound boards: at full gain the folds
- * clipped some 2000 samples in 90 s of PHARRIER's, SWRACER's, SGNASCAR's play */
+ * passed full scale at times in PHARRIER's, SWRACER's, SGNASCAR's play, which
+ * PeakLimiter brings down */
 static const float FOLD_REAR = 0.70710678f;
 
-float
-Audio::soft_limit (float x)
+void
+PeakLimiter::reset (unsigned channels_, unsigned rate)
 {
-	const float knee = 24576.0f, room = 32767.0f - knee;
-	float m = fabsf (x);
+	channels = channels_;
+	length = std::max (1u, (unsigned) lrintf (LOOKAHEAD_MS * (float) rate / 1000.0f));
+	at = 0;
+	line.assign ((size_t) length * channels, 0.0f);
+	peaks.assign (length, 0.0f);
+	hold = gain = 1.0f;
+	/* ATTACK_MS a time constant: the gain where it must be, within some
+	 * 0.1 % of its step, when the peak comes out (LOOKAHEAD_MS: some
+	 * seven of them) */
+	attack_k = 1.0f - expf (-1000.0f / (ATTACK_MS * (float) rate));
+	release_k = 1.0f - expf (-1000.0f / (RELEASE_MS * (float) rate));
+	limited = 0;
+	lowest = 1.0f;
+}
 
-	if (m <= knee)
-		return x;
-	m = knee + room * tanhf ((m - knee) / room);
-	return (x < 0.0f) ? -m : m;
+void
+PeakLimiter::run (float *frame)
+{
+	float *slot = &line[(size_t) at * channels];
+	float peak = 0.0f, ahead = 0.0f, target;
+	unsigned c;
+
+	/* The frame into the line, the oldest out */
+	for (c = 0; c < channels; c++) {
+		float x = frame[c];
+
+		peak = std::max (peak, fabsf (x));
+		frame[c] = slot[c];
+		slot[c] = x;
+	}
+	peaks[at] = peak;
+	at = (at + 1 == length) ? 0 : at + 1;
+	/* The loudest of the frames to come: the gain that keeps it under the
+	 * ceiling, at once; up again slowly */
+	for (float p : peaks)
+		ahead = std::max (ahead, p);
+	target = (ahead > CEILING) ? CEILING / ahead : 1.0f;
+	hold = std::min (target, hold + (1.0f - hold) * release_k);
+	gain += (hold - gain) * attack_k;
+	if (gain < 0.9999f) {
+		for (c = 0; c < channels; c++)
+			frame[c] *= gain;
+		limited++;
+		lowest = std::min (lowest, gain);
+	}
 }
 
 static inline int16_t
@@ -349,27 +393,32 @@ Audio::play (const std::vector<int16_t> &samples, unsigned channels)
 		float in_rr = (channels >= 4) ? in[3] : 0.0f;
 		float fl = in_l * front, fr = in_r * front;
 		float rl = in_rl * back, rr = in_rr * back;
+		float frame[8] = { 0.0f };
+		unsigned c;
 
-		if (out_channels == 1) {
-			o[0] = clamp16 ((int32_t) ((fl + fr + rl + rr) * 0.5f));
-			continue;
-		}
-		/* Without rear speakers, the rear's sound at the front */
-		if (r < 0) {
-			if (channels >= 4) {
-				fl = soft_limit (fl + rl * FOLD_REAR);
-				fr = soft_limit (fr + rr * FOLD_REAR);
+		if (out_channels == 1)
+			frame[0] = (fl + fr + rl + rr) * 0.5f;
+		else {
+			/* Without rear speakers, the rear's sound at the front */
+			if (r < 0) {
+				if (channels >= 4) {
+					fl += rl * FOLD_REAR;
+					fr += rr * FOLD_REAR;
+				}
+			} else {
+				frame[r] = rl;
+				frame[r + 1] = rr;
 			}
-		} else {
-			o[r] = clamp16 ((int32_t) rl);
-			o[r + 1] = clamp16 ((int32_t) rr);
+			frame[f] = fl;
+			frame[f + 1] = fr;
+			if (l >= 0) {
+				lfe += lfe_k * ((in_l + in_r + in_rl + in_rr) * vol * 0.5f - lfe);
+				frame[l] = lfe;
+			}
 		}
-		o[f] = clamp16 ((int32_t) fl);
-		o[f + 1] = clamp16 ((int32_t) fr);
-		if (l >= 0) {
-			lfe += lfe_k * ((in_l + in_r + in_rl + in_rr) * vol * 0.5f - lfe);
-			o[l] = clamp16 ((int32_t) lfe);
-		}
+		limiter.run (frame);
+		for (c = 0; c < out_channels; c++)
+			o[c] = clamp16 ((int32_t) frame[c]);
 	}
 	SDL_QueueAudio (dev, buf.data (), (Uint32) (buf.size () * 2));
 }

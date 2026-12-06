@@ -17,11 +17,16 @@
  */
 
 /* The sound output's tests: the resampler (its latency, its error on a
- * sine, its continuity when the ratio changes) and the rate control against
- * a simulated sound card, whose clock drifts from the frame limiter's. Run
- * by ctest, or alone: audiotest. */
+ * sine, its continuity when the ratio changes), the rate control against
+ * a simulated sound card, whose clock drifts from the frame limiter's, and
+ * the peak limiter. Run by ctest, or alone: audiotest; audiotest WAV GAIN
+ * gives a game's sound (HR_WAV) the limiter at that gain, its peaks said */
 
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <vector>
 
 #include "hl/audio.h"
@@ -185,43 +190,137 @@ test_rate (const char *name, unsigned out_rate, double fps, double drift, double
 	       "dry %u, dropped %u, queue %.0f-%.0f (target %.0f)", dry, dropped, lo, hi, lead);
 }
 
-/* The fold's limiter: untouched under its knee, under full scale above,
- * in order, and without a step at the knee */
-static void
-test_soft_limit (void)
+/* The peak limiter, stereo at 48 kHz, on a 1 kHz sine of amp (both
+ * channels, the right at half): the frames out, the look-ahead's delay
+ * dropped */
+static std::vector<float>
+limit_sine (hl::PeakLimiter &lim, double amp, size_t frames, double from = 0.0, double to = -1.0)
 {
-	float x, prev = -1e9f, y;
-	bool order = true, under = true, kept = true;
+	std::vector<float> out;
+	float frame[2];
 
-	for (x = -200000.0f; x <= 200000.0f; x += 7.0f) {
-		y = hl::Audio::soft_limit (x);
-		if (y < prev)
-			order = false;
-		if (fabsf (y) > 32767.0f)
-			under = false;
-		if (fabsf (x) <= 24576.0f && y != x)
-			kept = false;
-		prev = y;
+	for (size_t i = 0; i < frames; i++) {
+		double t = (double) i / 48000.0;
+		double a = (t >= from && (to < 0.0 || t < to)) ? amp : amp / 8.0;
+		float x = (float) (a * sin (2.0 * PI * 1000.0 * t));
+
+		frame[0] = x;
+		frame[1] = x * 0.5f;
+		lim.run (frame);
+		out.push_back (frame[0]);
+		out.push_back (frame[1]);
 	}
-	CHECK ("soft limit: kept", kept, "a value under the knee changed");
-	CHECK ("soft limit: under", under, "a value over full scale");
-	CHECK ("soft limit: order", order, "out of order");
-	y = hl::Audio::soft_limit (24577.0f) - hl::Audio::soft_limit (24576.0f);
-	CHECK ("soft limit: knee", y > 0.99f && y <= 1.0f, "slope %f at the knee", y);
-	CHECK ("soft limit: odd", hl::Audio::soft_limit (-30000.0f) == -hl::Audio::soft_limit (30000.0f),
-	       "not symmetric");
+	return out;
+}
+
+/* Under the ceiling, the input as it was, the look-ahead later; over it,
+ * never past the ceiling, the channels' ratio kept; the gain back up after
+ * a burst */
+static void
+test_limiter (void)
+{
+	hl::PeakLimiter lim;
+	const unsigned delay = 96;	/* 2 ms at 48 kHz */
+	std::vector<float> out;
+	float worst = 0.0f, ratio_err = 0.0f;
+	bool same = true;
+
+	lim.reset (2, 48000);
+	out = limit_sine (lim, 20000.0, 48000);
+	for (size_t i = delay; i < 48000; i++) {
+		float x = (float) (20000.0 * sin (2.0 * PI * 1000.0 * (double) (i - delay) / 48000.0));
+
+		if (fabsf (out[2 * i] - x) > 0.01f || fabsf (out[2 * i + 1] - 0.5f * x) > 0.01f)
+			same = false;
+	}
+	CHECK ("limiter: quiet", same && lim.limited == 0, "%llu frames limited under the ceiling",
+	       (unsigned long long) lim.limited);
+
+	/* Four times full scale for 0.5 s, then quiet */
+	lim.reset (2, 48000);
+	out = limit_sine (lim, 4.0 * 32767.0, 96000, 0.25, 0.75);
+	for (size_t i = 0; i < 96000; i++) {
+		worst = std::max (worst, fabsf (out[2 * i]));
+		if (fabsf (out[2 * i]) > 100.0f)
+			ratio_err = std::max (ratio_err, fabsf (out[2 * i + 1] / out[2 * i] - 0.5f));
+	}
+	CHECK ("limiter: ceiling", worst <= hl::PeakLimiter::CEILING * 1.01f, "peak %.0f over %.0f", worst,
+	       hl::PeakLimiter::CEILING);
+	CHECK ("limiter: linked", ratio_err < 0.001f, "the channels' ratio off by %f", ratio_err);
+	/* 0.75 s on, quiet (1/8 of 4 FS, under the ceiling): 1 s later, the
+	 * gain back to some 1 */
+	float late = 0.0f;
+	for (size_t i = 94000; i < 96000; i++)
+		late = std::max (late, fabsf (out[2 * i]));
+	CHECK ("limiter: release", late > 0.98f * (float) (4.0 * 32767.0 / 8.0), "the quiet part at %.0f", late);
+	CHECK ("limiter: lowest", lim.lowest > 0.2f && lim.lowest < 0.3f, "lowest gain %f", lim.lowest);
+}
+
+/* audiotest WAV GAIN: the game's sound (16-bit PCM, HR_WAV) at GAIN through
+ * the limiter, as Audio::play gives it (a 4-channel's rear folded at -3 dB):
+ * its peaks before and after, the frames limited */
+static int
+limit_wav (const char *path, double gain)
+{
+	FILE *fp = fopen (path, "rb");
+	unsigned char h[44];
+	std::vector<int16_t> pcm;
+	unsigned channels, rate;
+	hl::PeakLimiter lim;
+	double before = 0.0, after = 0.0;
+	size_t frames, i, over_before = 0, over_after = 0, under1 = 0, under3 = 0, under6 = 0;
+
+	if (!fp || fread (h, 1, 44, fp) != 44 || memcmp (h, "RIFF", 4) || memcmp (h + 36, "data", 4)) {
+		fprintf (stderr, "audiotest: %s: not a WAV as HR_WAV writes it\n", path);
+		return 2;
+	}
+	channels = h[22] | (h[23] << 8);
+	rate = h[24] | (h[25] << 8) | (h[26] << 16) | ((unsigned) h[27] << 24);
+	for (int16_t s; fread (&s, 2, 1, fp) == 1;)
+		pcm.push_back (s);
+	fclose (fp);
+	frames = pcm.size () / channels;
+	lim.reset (2, rate);
+	for (i = 0; i < frames; i++) {
+		const int16_t *in = &pcm[i * channels];
+		float frame[2];
+
+		frame[0] = (float) (in[0] * gain);
+		frame[1] = (float) (in[channels > 1 ? 1 : 0] * gain);
+		if (channels >= 4) {
+			frame[0] += (float) (in[2] * gain * 0.70710678);
+			frame[1] += (float) (in[3] * gain * 0.70710678);
+		}
+		before = std::max (before, (double) std::max (fabsf (frame[0]), fabsf (frame[1])));
+		if (std::max (fabsf (frame[0]), fabsf (frame[1])) > 32767.0f)
+			over_before++;
+		lim.run (frame);
+		under1 += lim.level () < 0.8913f;
+		under3 += lim.level () < 0.7079f;
+		under6 += lim.level () < 0.5012f;
+		after = std::max (after, (double) std::max (fabsf (frame[0]), fabsf (frame[1])));
+		if (std::max (fabsf (frame[0]), fabsf (frame[1])) > 32767.0f)
+			over_after++;
+	}
+	const double all = (double) std::max<size_t> (frames, 1);
+
+	printf ("%s x%.2f: %zu frames, peak %.1f %% (%zu over full scale) -> %.1f %% (%zu over); the gain "
+	        "under -1 dB %.2f %% of the time, -3 dB %.2f %%, -6 dB %.2f %%, %.1f dB at the most\n",
+	        path, gain, frames, 100.0 * before / 32767.0, over_before, 100.0 * after / 32767.0, over_after,
+	        100.0 * under1 / all, 100.0 * under3 / all, 100.0 * under6 / all, 20.0 * log10 ((double) lim.lowest));
+	return 0;
 }
 
 /* SDL's main, through hl/core.h */
 int
 main (int argc, char **argv)
 {
-	(void) argc;
-	(void) argv;
+	if (argc == 3)
+		return limit_wav (argv[1], atof (argv[2]));
 
 	test_identity ();
 	test_sine ();
-	test_soft_limit ();
+	test_limiter ();
 	test_rate ("48 kHz, 60 fps", 48000, 60.0, 0.0, 0.004);
 	test_rate ("48 kHz, card 0.3 % fast", 48000, 60.0, 0.003, 0.004);
 	test_rate ("48 kHz, card 0.3 % slow", 48000, 60.0, -0.003, 0.004);

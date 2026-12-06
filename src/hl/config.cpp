@@ -538,7 +538,7 @@ Config::set_value (const char *section, const char *key, const char *value)
 		} else if (!strcasecmp (key, "BALANCE"))
 			cfg->sound_balance = MAX2 (0, MIN2 (100, atoi (value)));
 		else if (!strcasecmp (key, "VOLUME"))
-			cfg->sound_volume = MAX2 (0, MIN2 (100, atoi (value)));
+			cfg->sound_volume = MAX2 (0, MIN2 (400, atoi (value)));
 		else if (!strcasecmp (key, "ATTRACT_SOUND"))
 			cfg->attract_sound = parse_name (value, attract_sound_names, (int) NUMELEM (attract_sound_names), cfg->attract_sound + 1) - 1;
 		else if (!strcasecmp (key, "LATENCY"))
@@ -1378,7 +1378,11 @@ Config::write (FILE *fp) const
 	         "# 50 both at their full level. Default: %d\n", def.sound_balance);
 	fprintf (fp, "BALANCE = %d\n", cfg->sound_balance);
 	fprintf (fp,
-	         "\n# The volume, 0 to 100 percent. Default: %d\n", def.sound_volume);
+	         "\n# The volume, 0 to 400 percent: over 100 the sound amplified, a\n"
+	         "# limiter keeping its peaks under full scale (-1 dBFS), without\n"
+	         "# clipping; a game's own setting too (its options' Sound tab). The\n"
+	         "# boards' sound at 100 as their DACs give it: some games peak at full\n"
+	         "# scale, others much lower. Default: %d\n", def.sound_volume);
 	fprintf (fp, "VOLUME = %d\n", cfg->sound_volume);
 	fprintf (fp,
 	         "\n# The sound of the game's attract, while nobody plays: AUTO, as its EEPROM\n"

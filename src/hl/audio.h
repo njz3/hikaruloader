@@ -65,6 +65,34 @@ public:
 	double	 level = 0.0;
 };
 
+/* The output's peak limiter, after the volume: what would pass its ceiling
+ * (-1 dBFS) brought down by a gain common to all the channels, lowered
+ * before the peak comes (a look-ahead of LOOKAHEAD_MS, ATTACK_MS to get
+ * there), back up to 1 in some RELEASE_MS. Under the ceiling nothing changes
+ * but the delay: the volume over 100 % amplifies without clipping, the
+ * loudest games' peaks (King of Route 66's, Air Trix's reach full scale)
+ * rounded off without distortion */
+class PeakLimiter {
+public:
+	static constexpr float CEILING = 29204.0f;	/* -1 dBFS */
+	static constexpr float LOOKAHEAD_MS = 2.0f, ATTACK_MS = 0.3f, RELEASE_MS = 150.0f;
+
+	void	 reset (unsigned channels, unsigned rate);
+	/* frame: channels samples, replaced by those that come out, the
+	 * look-ahead's delay later, the gain applied */
+	void	 run (float *frame);
+	/* Since the reset: the frames brought down, the lowest gain */
+	uint64_t limited = 0;
+	float	 lowest = 1.0f;
+	/* The gain of the frame last out */
+	float	 level () const { return gain; }
+
+private:
+	unsigned channels = 0, length = 0, at = 0;
+	std::vector<float> line, peaks;
+	float	 hold = 1.0f, gain = 1.0f, attack_k = 1.0f, release_k = 0.0f;
+};
+
 /* The machine's sound to the player: queued to SDL's default output a frame
  * at a time, with some 50 ms of latency, resampled to the sound card's rate
  * (AudioRate, Resampler).
@@ -74,7 +102,8 @@ public:
  * option speakers). It goes to the sound card's speakers: the front to the
  * front, the rear to the rear (quad, 4.1, 5.1, 6.1, 7.1) or, without, mixed
  * into the front; the LFE (2.1, 4.1...) gets all of it, low-passed; the
- * center none. The balance fades the front or the rear.
+ * center none. The balance fades the front or the rear, the volume (0 to
+ * 400 %) sets the level, PeakLimiter keeps it under full scale.
  *
  * HR_NO_AUDIO=1 opens no output; HR_WAV=<path> also writes all of it, as the
  * machine makes it, to a WAV file (the agent's runs, which go faster than
@@ -105,10 +134,6 @@ public:
 	 * right, then rear left and right; opens the output on the first
 	 * call */
 	void	 play (const std::vector<int16_t> &samples, unsigned channels);
-	/* A rear folded to the front (no rear speakers) passes 16 bits at
-	 * times, the two boards' sum: what passes -2.5 dBFS rounded off to
-	 * full scale, smoothly (the slope 1 at the knee) */
-	static float soft_limit (float x);
 	/* Opened again at the next frame (output changed), or tried again
 	 * after a failure */
 	void	 close ();
@@ -118,7 +143,8 @@ public:
 	/* 0 the front alone, 100 the rear alone, 50 both at their full
 	 * level */
 	unsigned balance;
-	/* Percents */
+	/* Percents, 0 to 400: over 100 the sound amplified, PeakLimiter
+	 * keeping its peaks */
 	unsigned volume;
 	/* The frames a second the frame limiter holds, 0 without: the
 	 * machine's sound comes that fast */
@@ -145,6 +171,7 @@ private:
 	std::vector<float> res;
 	/* The LFE's low-pass, and its factor at the output's rate */
 	float	 lfe, lfe_k;
+	PeakLimiter limiter;
 	/* HR_NO_AUDIO */
 	bool	 off;
 	/* Opened, or failed to, since the last close () */

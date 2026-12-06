@@ -560,8 +560,12 @@ void drawSoundTab(bool inGame)
     const int front = cfg->sound_balance <= 50 ? 100 : (100 - cfg->sound_balance) * 2;
     const int rear = cfg->sound_balance >= 50 ? 100 : cfg->sound_balance * 2;
     ImGui::TextDisabled(tr("Front at %d %%, rear at %d %%; 50 for both at their full level."), front, rear);
-    ImGui::SliderInt(tr("Volume"), &cfg->sound_volume, 0, 100, "%d %%");
-    ImGui::TextDisabled("%s", tr("The changes take effect as soon as the game goes on."));
+    ImGui::SliderInt(tr("Volume"), &cfg->sound_volume, 0, 400, "%d %%");
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled("%s", tr("100 %: the board's own level. Over it the sound is amplified, a limiter keeping its peaks "
+                                 "under full scale, without clipping: for the quiet games, set in their own options. The "
+                                 "changes take effect as soon as the game goes on."));
+    ImGui::PopTextWrapPos();
 
     // The BIOS's ADVERTISE SOUND, from -1: the EEPROM's own
     ImGui::Separator();

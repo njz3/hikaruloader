@@ -752,7 +752,7 @@ msgid "Volume"
 msgstr ""
 
 #: src/ui/ui_common.cpp
-msgid "The changes take effect as soon as the game goes on."
+msgid "100 %: the board's own level. Over it the sound is amplified, a limiter keeping its peaks under full scale, without clipping: for the quiet games, set in their own options. The changes take effect as soon as the game goes on."
 msgstr ""
 
 #: src/ui/ui_common.cpp

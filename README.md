@@ -548,7 +548,14 @@ takes effect at once (`[Enhancements]` in `hikaruloader.ini`).
 **Sound.** The speakers: the sound card's, or mono, stereo, 2.1, quad, 5.1,
 7.1. The games with four speakers play their front on the main sound board
 and their rear on the second one; on two speakers the rear comes at the
-front, 3 dB lower. Also the front/rear balance and the volume.
+front, 3 dB lower. Also the front/rear balance and the volume, 0 to
+400 % (`[Sound]` `VOLUME`): at 100 the boards' sound as their DACs give it,
+the loudest games' peaks at full scale, others much lower (Ferrari F355
+Challenge's, 18 Wheeler's attracts); over 100 amplified, a limiter keeping
+the peaks under full scale (-1 dBFS) without clipping, the gain brought down
+2 ms before a peak and back in 150 ms. A game's own volume in its options
+(O in the picker, the Sound tab): 200 % brings 18 Wheeler's peaks from some
+40 % to 80 %, the limiter acting under 2 % of the time.
 
 - *Attract sound*: the BIOS's ADVERTISE SOUND. ON by default; ON or OFF are
   written to the game's EEPROM at its start, AUTO keeps the EEPROM's (a new

@@ -8,6 +8,12 @@ and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 In preparation
 --------------
 
+- Sound: the volume goes to 400 % (`[Sound]` `VOLUME`, the Sound tab, a
+  game's own options too), a peak limiter keeping the peaks under full scale
+  without clipping: the quiet games as loud as the others (18 Wheeler at
+  200 %: its peaks from 40 % to 80 %). At 100 %, the boards' level as before;
+  the four-speaker games' rear folded to the front now through the limiter
+  too, no longer rounded off sample by sample.
 - The log: a game's write into a ROM (its boot ROM, a BIOS) is noted as lost,
   as on the board, no longer as an ERROR; NASCAR's four lines at its start
   (writes through pointers it has not set yet) are such writes, its log now
