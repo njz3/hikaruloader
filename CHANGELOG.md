@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.19 (2026-12-06)
+-------------------
 
 - F355 Challenge in widescreen (`WIDESCREEN`): the game sends the objects
   for the whole 16:9 view, its own culling widened to it; the scenery at
