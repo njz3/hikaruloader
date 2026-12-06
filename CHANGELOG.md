@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.18 (2026-12-06)
+-------------------
 
 - Sound: the volume goes to 400 % (`[Sound]` `VOLUME`, the Sound tab, a
   game's own options too), a peak limiter keeping the peaks under full scale
