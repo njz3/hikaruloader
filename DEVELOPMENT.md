@@ -848,6 +848,27 @@ channel n at 2n), checked in the game's JVS TEST screen.
   nothing, written from the boot too). The game computes its view at a
   race's or a scene's start: switched during one, the right picture comes
   at the next.
+- A NAOMI set's widescreen culling codes, `widescreen_cull` in
+  `data/games.json` (each set its own), as `widescreen`'s but without the
+  stretch: with WIDESCREEN, each word set to `value` at each frame's end
+  while it holds `from`, put back without, and told to the translations
+  (`Sh4BlockCache::written_range`: a literal of the code); the picture stays
+  as the game draws it, its 3D seen beyond its 4:3. The log says when a
+  board culls for 16:9 or 4:3. F355 Challenge's: its game runs on the
+  master board, which sends the boards that draw their lists; at each
+  frame it builds its view's cone before testing its objects (f355twin's
+  0C0628E6: the angles +-25 degrees, 11C7 and EE3A, literals of the call
+  to the cone's builder 0C062D10; the mirrors' cones after, 29 to 79
+  degrees, left as they are). Widened to +-32 degrees (16C1, E93F): the
+  projection's half angle is 24.6 degrees (its matrix's 2.18269),
+  atan (tan (24.6) x 854 / 640) = 31.4, the game's half degree of margin
+  kept. Found by profiling the master in a race (the routine loading 11C7);
+  the boards that draw build planes of their own at 25 degrees
+  (0C049630, the view command 900A), which cull nothing seen. Every set's
+  addresses found by the two literals loaded together (f355twn2 builds its
+  cone at four places). Checked at Motegi along a lap (a
+  driver following the training's red line): the stands and walls at the
+  sides drawn, the 4:3 middle the same to the pixel, 4:3 unchanged.
 - A deluxe cabinet's views, `screen_view` in `data/games.json` (a clone's its
   parent's): `{"focal" : 864.7, "yaw" : 45, "share" : ["0C154CEC"]}`, the
   focal length of its 3D in pixels of the 640x480 screen and the turn of the

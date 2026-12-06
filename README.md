@@ -493,7 +493,9 @@ stretched display mode, `SCALE_FILTER` is read as `SCALING_FILTER`, and
   in `data/games.json`): the whole picture is stretched, nothing missing at
   the sides, the texts and the HUD a little wider. Their view changes at the
   next race or scene. F355 Challenge and Tokyo Bus Guide have none: their 3D
-  is seen wider as the other games' without codes. A game that clips its
+  is seen wider as the other games' without codes; F355 Challenge (all its
+  sets, its 2 too) has its own culling widened to the 16:9 view
+  (`widescreen_cull`), nothing appearing late at its sides. A game that clips its
   view to its whole screen (Sega Strike Fighter, Airline Pilots' cockpit)
   shows its sides too.
   Switched during a game, it applies when the settings close; the game sees

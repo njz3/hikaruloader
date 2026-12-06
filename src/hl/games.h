@@ -184,6 +184,13 @@ public:
 		uint32_t at, value, from;
 	};
 	std::vector<WideCode> widescreen;
+	/* Its widescreen culling codes (games.json "widescreen_cull"): with
+	 * WIDESCREEN, the game's own culling widened to the 16:9 view, its
+	 * picture as it draws it (the 3D seen beyond its 4:3, nothing stretched):
+	 * the 32 bits at each address of the main RAM set to value while they
+	 * hold from, put back without (F355 Challenge's view cone, +-25 degrees
+	 * to +-32; each set its own addresses) */
+	std::vector<WideCode> widescreen_cull;
 	/* Its deluxe cabinet's views (games.json "screen_view", a clone's its
 	 * parent's), in its race: the focal length of its 3D in pixels of its
 	 * 640x480 screen, the turn of the right screen's view from the middle

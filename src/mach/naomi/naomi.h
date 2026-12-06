@@ -1526,6 +1526,9 @@ public:
 	/* Its game's widescreen codes all hold theirs: the game draws 16:9
 	 * squeezed into its picture, stretched back (Draw::stretch_all) */
 	bool	 anamorphic = false;
+	/* Its game's widescreen culling codes holding their value (logged as
+	 * it changes) */
+	unsigned cull_widened = 0;
 	/* [Network] LINK could not be set yet: the record is not there */
 	bool	 link_settings_due = false;
 	/* Seconds left to watch for the game's first record, and the EEPROM
