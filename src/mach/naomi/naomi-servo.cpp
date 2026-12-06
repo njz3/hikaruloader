@@ -74,7 +74,7 @@ ServoBoard::aica () const
 void
 ServoBoard::effect (int which, float force)
 {
-	hl::ForceFeedback::set ((hl::ForceFeedback::Effect) which, force, board->holly->frames);
+	hl::ForceFeedback::set ((hl::ForceFeedback::Effect) which, hl::ForceFeedback::board (force), board->holly->frames);
 }
 
 int

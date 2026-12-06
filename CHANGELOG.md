@@ -12,6 +12,14 @@ In preparation
   for the whole 16:9 view, its own culling widened to it; the scenery at
   the sides (the stands, the walls) no longer appears late. All its sets,
   F355 Challenge 2 too. In 4:3, nothing changes.
+- Force feedback: the boards' forces twice as strong at the default gain
+  (100 %), as a cabinet's motor feels them: the drive boards (F355
+  Challenge, 18 Wheeler, Jambo! Safari, Tokyo Bus Guide, NASCAR Arcade), the
+  servo board (Club Kart, The King of Route 66, Initial D, Sega Driving
+  Simulator), the Atomiswave's and Gaelco's wheels. The strongest are
+  rounded off just under the device's full scale, not clipped. A gain of
+  50 % gives about the level of before; the effects made for the games
+  without a motor (Star Wars Racer, Crazy Taxi) are as they were.
 
 
 0.8.18 (2026-12-06)

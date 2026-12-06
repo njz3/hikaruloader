@@ -348,6 +348,19 @@ send_force (ForceFeedback::Effect effect, float force)
 	wake_sender ();
 }
 
+float
+ForceFeedback::board (float force)
+{
+	static const float scale = std::clamp (hl_util_get_int_option ("HR_FFB_BOARDS", 200), 0, 400) / 100.0f;
+	float u = fabsf (force) * scale;
+
+	/* The knee: the slope 1 on both sides of 0.8, the full scale never
+	 * quite reached (0.9995 at twice) */
+	if (scale > 1.0f && u > 0.8f)
+		u = 0.8f + 0.2f * (1.0f - expf (-(u - 0.8f) / 0.2f));
+	return copysignf (u, force);
+}
+
 /* What the device gets: the options applied */
 static float
 device_force (ForceFeedback::Effect effect, float force)

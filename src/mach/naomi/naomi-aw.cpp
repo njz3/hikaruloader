@@ -658,7 +658,8 @@ AwModem::put (unsigned size, uint32_t addr, uint64_t val)
 				float force = ((s.output >> 1) & 15) / 15.0f;
 
 				hl::Outputs::get ()->signal ("awffb", s.output);
-				hl::ForceFeedback::set (hl::ForceFeedback::CONSTANT, (s.output & 1) ? -force : force, board->holly->frames);
+				hl::ForceFeedback::set (hl::ForceFeedback::CONSTANT, hl::ForceFeedback::board ((s.output & 1) ? -force : force),
+				                        board->holly->frames);
 			} else
 				for (int i = 0; i < 8; i++) {
 					char name[8];

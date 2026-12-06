@@ -799,7 +799,7 @@ motor_frame (Gaelco *gaelco)
 	if (gaelco->inputs != Gaelco::INPUTS_FOOTBALL && force != dac.told) {
 		dac.told = force;
 		hl::ForceFeedback::set (hl::ForceFeedback::CONSTANT,
-		                        std::clamp (force / 254.0f, -1.0f, 1.0f), gaelco->frame);
+		                        hl::ForceFeedback::board (std::clamp (force / 254.0f, -1.0f, 1.0f)), gaelco->frame);
 	}
 }
 

@@ -1499,7 +1499,8 @@ Config::write (FILE *fp) const
 	fprintf (fp,
 	         "\n# All the forces, of every game, on a wheel and on a controller's motors, in\n"
 	         "# percent (0 to 300); above 100 the strongest stop at what the device can\n"
-	         "# do. Default: %u\n", def.ffb_gain);
+	         "# do. At 100, the boards' forces twice their own scale, a cabinet's motor's\n"
+	         "# level (50: about the level before 0.8.19). Default: %u\n", def.ffb_gain);
 	fprintf (fp, "GAIN = %u\n", cfg->ffb_gain);
 	fprintf (fp,
 	         "\n# For debugging: the effects' values at the top left, over the game.\n"

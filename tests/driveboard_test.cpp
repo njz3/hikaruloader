@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "hl/driveboard.h"
+#include "hl/ffb.h"
 #include "hl/config.h"
 #include "hl/machine.h"
 
@@ -331,6 +332,30 @@ start (void)
 }
 
 /* SDL's main, through hl/core.h */
+/* A board's force as the wheel is told it (ForceFeedback::board): twice, up
+ * to 0.8; over it rounded off, below the full scale, the order kept */
+static void
+test_board_forces ()
+{
+	float last = 0.0f;
+	bool rising = true;
+
+	CHECK ("board: 0", hl::ForceFeedback::board (0.0f) == 0.0f, 1);
+	CHECK ("board: 0.2 twice", fabsf (hl::ForceFeedback::board (0.2f) - 0.4f) < 1e-6f, 1);
+	CHECK ("board: 0.4 twice", fabsf (hl::ForceFeedback::board (0.4f) - 0.8f) < 1e-6f, 1);
+	CHECK ("board: -0.3, the other way", fabsf (hl::ForceFeedback::board (-0.3f) + 0.6f) < 1e-6f, 1);
+	CHECK ("board: 1 under the full scale", hl::ForceFeedback::board (1.0f) < 1.0f, 1);
+	CHECK ("board: 1 near it", hl::ForceFeedback::board (1.0f) > 0.999f, 1);
+	CHECK ("board: 0.5 rounded off", fabsf (hl::ForceFeedback::board (0.5f) - 0.926424f) < 1e-4f, 1);
+	for (int i = 1; i <= 1000; i++) {
+		float f = hl::ForceFeedback::board (i / 1000.0f);
+
+		rising = rising && f > last;
+		last = f;
+	}
+	CHECK ("board: always rising", rising, 1);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -430,6 +455,7 @@ main (int argc, char **argv)
 	test_swings ();
 	test_jambo ();
 	test_servo_vibration ();
+	test_board_forces ();
 	printf ("driveboardtest: %d checks, %d failures\n", checks, failures);
 	return failures ? 1 : 0;
 }

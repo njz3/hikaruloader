@@ -59,6 +59,12 @@ public:
 
 	/* frame: the machine's, for the records */
 	static void	 set (Effect effect, float force, uint64_t frame);
+	/* A board's force (a drive board's, a servo board's, a motor's command,
+	 * its full scale 1) as the wheel is told it: twice as strong, a
+	 * cabinet's motor's level at [ForceFeedback] GAIN 100; over 0.8 rounded
+	 * off towards the full scale rather than clipped. HR_FFB_BOARDS, the
+	 * percent (200; 100 the boards' own scale, as before 0.8.19) */
+	static float	 board (float force);
 	/* VIBRATE's period, ms (10 to 1000; 50, 20 Hz, by default, and again
 	 * at STOP), a drive board's road effect's: the vibration playing takes
 	 * it at once */

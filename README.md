@@ -843,6 +843,16 @@ taken at once), multiplies all the forces, of every game, on a wheel and on
 a controller's motors; above 100% the strongest stop at what the device can
 do.
 
+The boards' forces (the drive boards', the servo board's, the Atomiswave's
+and the Gaelco cabinets' motors) reach the wheel twice as strong as the
+board's own scale: at 100%, a cabinet's motor's level (compared at the
+wheel of a cabinet, with F355 Challenge, 18 Wheeler, Jambo! Safari and Club
+Kart 2003); the strongest are rounded off just under the device's full
+scale rather than clipped, their differences kept. 50% gives about the
+level before 0.8.19; `HR_FFB_BOARDS`, in the environment, the percent of
+the board's scale (200; 100 as before). The effects made for the games
+without a motor (below) are not concerned.
+
 With a wheel rotation (see "Keys and controllers"), the game's own forces
 follow the wheel's position as the game reads it, already scaled; the servo
 board's centring spring, which the wheel works out itself from its own

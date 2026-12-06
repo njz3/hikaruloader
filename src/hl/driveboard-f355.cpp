@@ -139,7 +139,7 @@ DriveBoardF355::update_spring ()
 	float force = std::min (s.strength * 1.34f / 256.0f, 1.0f) * s.power;
 
 	ForceFeedback::spring_offset (std::clamp (s.reference + s.reference_shift - 0x80, -128, 127) / 128.0f);
-	ForceFeedback::set (ForceFeedback::SPRING, force, mach->frame);
+	ForceFeedback::set (ForceFeedback::SPRING, ForceFeedback::board (force), mach->frame);
 }
 
 void
@@ -152,7 +152,7 @@ DriveBoardF355::update_damper ()
 	int full = wheeler ? full_scale_18[s.damping & 7] : full_scale[s.damping & 3];
 	float slope = full ? std::min ((wheeler ? 48.0f : 32.0f) / full, 1.0f) : 0.0f;
 
-	ForceFeedback::set (ForceFeedback::FRICTION, slope * s.power, mach->frame);
+	ForceFeedback::set (ForceFeedback::FRICTION, ForceFeedback::board (slope * s.power), mach->frame);
 }
 
 void
@@ -170,7 +170,7 @@ DriveBoardF355::update_torque ()
 	torque = std::clamp (sum / 128.0f, -1.0f, 1.0f) * s.power;
 	if (torque != s.last_torque) {
 		s.last_torque = torque;
-		ForceFeedback::set (ForceFeedback::CONSTANT, torque, mach->frame);
+		ForceFeedback::set (ForceFeedback::CONSTANT, ForceFeedback::board (torque), mach->frame);
 	}
 }
 

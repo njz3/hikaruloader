@@ -567,6 +567,13 @@ In the environment:
   `tools/regress.py` (below, "Regressions").
 - `MIE_SPEED` and `MIE_IDLE_SKIP=0`, see below.
 - `FFB_GAIN`, `FFB_INVERT`: the force feedback (see README.md);
+  `HR_FFB_BOARDS`, the boards' forces in percent of their own scale (200;
+  `ForceFeedback::board ()`: twice up to 0.8 of the full scale, then
+  rounded off towards it, 0.93 at the board's half, 0.9995 at its full;
+  100 the board's own, as before 0.8.19). Measured before choosing:
+  Club Kart 2003's torque 0.42 at the most (0.15 on average), its spring
+  0.50; F355's torque 0.30, its spring 0.54 to 0.65, its damping 0.5: a
+  plain x2 would have held F355's spring and damping at the full scale;
 - `FFB_SEND_MS`: the pause after each write to the wheel (16), on the force
   feedback's thread; 0 lets the wheel's USB slow the frames down again;
   `DRIVEBOARD_SIMULATED=1`: the drive board's program simulated even with

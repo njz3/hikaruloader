@@ -303,10 +303,10 @@ DriveBoard::update_ffb ()
 		ForceFeedback::sine_period (period);
 	spring_force = (spring & 0x80) ? 0.0f : ((spring & 0x78) >> 3) * 0x18 / 255.0f;
 	friction_force = (friction >> 4) * 0x20 / 255.0f;
-	ForceFeedback::set (ForceFeedback::CONSTANT, constant, mach->frame);
-	ForceFeedback::set (ForceFeedback::SPRING, spring_force, mach->frame);
-	ForceFeedback::set (ForceFeedback::FRICTION, friction_force, mach->frame);
-	ForceFeedback::set (ForceFeedback::VIBRATE, std::min (vibration, 1.0f), mach->frame);
+	ForceFeedback::set (ForceFeedback::CONSTANT, ForceFeedback::board (constant), mach->frame);
+	ForceFeedback::set (ForceFeedback::SPRING, ForceFeedback::board (spring_force), mach->frame);
+	ForceFeedback::set (ForceFeedback::FRICTION, ForceFeedback::board (friction_force), mach->frame);
+	ForceFeedback::set (ForceFeedback::VIBRATE, ForceFeedback::board (std::min (vibration, 1.0f)), mach->frame);
 }
 
 int
