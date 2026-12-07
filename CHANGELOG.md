@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.20 (2026-12-07)
+-------------------
 
 - The keyboard can be read in the background too (Controls tab, *Read the
   keyboard in the background*, `[Input]` `BACKGROUND_KEYBOARD`, off by
