@@ -1959,8 +1959,16 @@ msgid "Read the controllers in the background"
 msgstr "Lire les manettes en arrière-plan"
 
 #: src/ui/ui_controls.cpp
-msgid "The joysticks, wheels and controllers go on working while another\nwindow has the focus, their hotkeys too. The keyboard only ever\nworks with the focus."
-msgstr "Les joysticks, volants et manettes continuent de répondre quand une\nautre fenêtre a le focus, leurs raccourcis aussi. Le clavier ne répond\nque si la fenêtre a le focus."
+msgid "The joysticks, wheels and controllers go on working while another\nwindow has the focus, their hotkeys too. The keyboard: below."
+msgstr "Les joysticks, volants et manettes continuent de répondre quand une\nautre fenêtre a le focus, leurs raccourcis aussi. Le clavier : ci-dessous."
+
+#: src/ui/ui_controls.cpp
+msgid "Read the keyboard in the background"
+msgstr "Lire le clavier en arrière-plan"
+
+#: src/ui/ui_controls.cpp
+msgid "The keyboard goes on working while another window has the focus:\nits keys, Escape and the hotkeys too, read wherever they are typed,\nin that window as well. For a cabinet whose front end stays in\nfront of the game. Windows only."
+msgstr "Le clavier continue de répondre quand une autre fenêtre a le focus :\nses touches, Échap et les raccourcis aussi, lues où qu'on les tape,\ndans cette fenêtre-là également. Pour une borne dont le front-end\nreste devant le jeu. Windows seulement."
 
 #: src/ui/ui_controls.cpp
 msgid "ON"

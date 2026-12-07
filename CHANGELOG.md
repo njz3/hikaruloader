@@ -5,6 +5,16 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
+In preparation
+--------------
+
+- The keyboard can be read in the background too (Controls tab, *Read the
+  keyboard in the background*, `[Input]` `BACKGROUND_KEYBOARD`, off by
+  default, Windows): its keys, Escape and the hotkeys work while another
+  window has the focus, for a cabinet whose front end stays in front of the
+  game.
+
+
 0.8.19 (2026-12-06)
 -------------------
 

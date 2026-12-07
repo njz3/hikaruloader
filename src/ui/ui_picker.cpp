@@ -47,6 +47,7 @@
 #include <jansson.h>
 
 #include "hl/config.h"
+#include "hl/background-keys.h"
 #include "hl/input.h"
 #include "hl/renderer.h"
 #include "hl/romset.h"
@@ -1314,6 +1315,7 @@ bool ui::Interface::pick_game (hl::GameList *list, char *name, size_t size, cons
     while (true)
     {
         SDL_Event event;
+        hl::BackgroundKeys::poll();
         while (SDL_PollEvent(&event))
         {
             if (hl::Window::closing(&event))

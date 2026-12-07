@@ -1024,8 +1024,28 @@ void drawBackgroundInput()
     }
     if (ImGui::IsItemHovered())
         ImGui::SetTooltip("%s", tr("The joysticks, wheels and controllers go on working while another\n"
-                                   "window has the focus, their hotkeys too. The keyboard only ever\n"
-                                   "works with the focus."));
+                                   "window has the focus, their hotkeys too. The keyboard: below."));
+}
+
+// [Input] BACKGROUND_KEYBOARD: saved at once to hikaruloader.ini, alone, and
+// taken at the next events (hl::BackgroundKeys)
+void drawBackgroundKeyboard()
+{
+    hl::Config *cfg = hl::Config::get();
+    bool on = cfg->background_keyboard;
+    if (ImGui::Checkbox(tr("Read the keyboard in the background"), &on))
+    {
+        hl::Config onDisk;
+        onDisk.set_defaults();
+        onDisk.load();
+        onDisk.background_keyboard = cfg->background_keyboard = on;
+        onDisk.save();
+    }
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("%s", tr("The keyboard goes on working while another window has the focus:\n"
+                                   "its keys, Escape and the hotkeys too, read wherever they are typed,\n"
+                                   "in that window as well. For a cabinet whose front end stays in\n"
+                                   "front of the game. Windows only."));
 }
 
 // What the game reads now: its controls, each once, and its gear
@@ -1261,6 +1281,7 @@ void drawControlsTab()
     header(tr("Dead zones and options"));
     drawOptions();
     drawBackgroundInput();
+    drawBackgroundKeyboard();
 
     mappingPage();
 }

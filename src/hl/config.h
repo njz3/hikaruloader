@@ -474,8 +474,10 @@ public:
 	int		shift_neutral_ms;
 	TwinLevers	twin_levers;
 	/* The joysticks, wheels and controllers read without the window's
-	 * focus; the keyboard never is (hl::Controls) */
+	 * focus; the keyboard with background_keyboard (hl::BackgroundKeys) */
 	bool		background_input;
+	/* The keyboard read without the window's focus (Windows) */
+	bool		background_keyboard;
 	/* How many times further than its axis the game's wheel goes: 1 for
 	 * rotation 0, range / rotation else, never below 1 (the game's wheel
 	 * always reaches its ends) */

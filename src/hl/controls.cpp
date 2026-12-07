@@ -25,6 +25,7 @@
 #include <SDL.h>
 
 #include "hl/controls.h"
+#include "hl/background-keys.h"
 #include "hl/deviceprofiles.h"
 #include "hl/pointers.h"
 #include "hl/config.h"
@@ -1264,7 +1265,8 @@ Controls::source_pressed (const Source &s, bool hotkey)
 		/* Alt+Enter is the window's */
 		if (s.index == SDL_SCANCODE_RETURN && (SDL_GetModState () & KMOD_ALT))
 			return false;
-		return keyboard_focus () && s.index < n && keys[s.index];
+		return (keyboard_focus () && s.index < n && keys[s.index]) ||
+		       BackgroundKeys::down ((SDL_Scancode) s.index);
 	}
 	case SRC_MOUSE_BUTTON:
 		return (Pointers::get ((unsigned) s.player).buttons >> s.index) & 1;

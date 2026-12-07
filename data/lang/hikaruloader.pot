@@ -1956,7 +1956,15 @@ msgid "Read the controllers in the background"
 msgstr ""
 
 #: src/ui/ui_controls.cpp
-msgid "The joysticks, wheels and controllers go on working while another\nwindow has the focus, their hotkeys too. The keyboard only ever\nworks with the focus."
+msgid "The joysticks, wheels and controllers go on working while another\nwindow has the focus, their hotkeys too. The keyboard: below."
+msgstr ""
+
+#: src/ui/ui_controls.cpp
+msgid "Read the keyboard in the background"
+msgstr ""
+
+#: src/ui/ui_controls.cpp
+msgid "The keyboard goes on working while another window has the focus:\nits keys, Escape and the hotkeys too, read wherever they are typed,\nin that window as well. For a cabinet whose front end stays in\nfront of the game. Windows only."
 msgstr ""
 
 #: src/ui/ui_controls.cpp

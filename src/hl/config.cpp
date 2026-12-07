@@ -267,8 +267,10 @@ Config::set_defaults ()
 	 * drive the pod at once */
 	cfg->twin_levers = TWIN_LEVERS_COMBINED;
 	/* The joysticks read without the focus: vJoy fed by another program, a
-	 * cabinet's front end in front; the keyboard needs it */
+	 * cabinet's front end in front; the keyboard needs it, but with
+	 * BACKGROUND_KEYBOARD: what is typed in another window goes to the game */
 	cfg->background_input = true;
+	cfg->background_keyboard = false;
 }
 
 Config *
@@ -643,6 +645,8 @@ Config::set_value (const char *section, const char *key, const char *value)
 			                                             cfg->twin_levers);
 		else if (!strcasecmp (key, "BACKGROUND_INPUT"))
 			cfg->background_input = parse_bool (value);
+		else if (!strcasecmp (key, "BACKGROUND_KEYBOARD"))
+			cfg->background_keyboard = parse_bool (value);
 	}
 }
 
@@ -790,7 +794,8 @@ bool
 Config::common_only (const char *section, const char *key)
 {
 	static const char *sections[] = { "Picker", "Network", "Outputs", "Telemetry" };
-	static const char *keys[] = { "Input/BUTTONS_FROM_ONE", "Input/BACKGROUND_INPUT", "Display/GRAPHICS_API" };
+	static const char *keys[] = { "Input/BUTTONS_FROM_ONE", "Input/BACKGROUND_INPUT", "Input/BACKGROUND_KEYBOARD",
+	                              "Display/GRAPHICS_API" };
 	std::string name = entry_name (section, key);
 
 	for (const char *s : sections)
@@ -1589,9 +1594,16 @@ Config::write (FILE *fp) const
 	fprintf (fp,
 	         "\n# true, the joysticks, wheels and controllers go on working while another\n"
 	         "# window has the focus (vJoy fed by another program, a front end), their\n"
-	         "# hotkeys too; the keyboard only ever works with the focus. Default: %s\n",
+	         "# hotkeys too; the keyboard with BACKGROUND_KEYBOARD. Default: %s\n",
 	         bool_name (def.background_input));
 	fprintf (fp, "BACKGROUND_INPUT = %s\n", bool_name (cfg->background_input));
+	fprintf (fp,
+	         "\n# true, the keyboard goes on working while another window has the focus\n"
+	         "# (Windows): its keys, Escape and the other hotkeys, read wherever they are\n"
+	         "# typed, in that window too (a cabinet: the game started behind its front\n"
+	         "# end, Escape quits it). Default: %s\n",
+	         bool_name (def.background_keyboard));
+	fprintf (fp, "BACKGROUND_KEYBOARD = %s\n", bool_name (cfg->background_keyboard));
 
 	/* The controls are controls.ini's (hl::Controls) */
 	return true;

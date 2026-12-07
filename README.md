@@ -277,10 +277,15 @@ On Windows, Guide also opens the Xbox Game Bar: Windows' settings (Gaming,
 Xbox Game Bar) turn its controller button off.
 
 **Background input.** The Controls tab's *Read the controllers in the
-background* (off by default, `[Input]` `BACKGROUND_INPUT` in
+background* (on by default, `[Input]` `BACKGROUND_INPUT` in
 `hikaruloader.ini`, taken at once) keeps the joysticks, wheels and
 controllers working while another window has the focus, their hotkeys too.
-The keyboard only ever works with the focus.
+*Read the keyboard in the background* (off by default, `[Input]`
+`BACKGROUND_KEYBOARD`, Windows only) does the same for the keyboard: its
+keys, Escape and the other hotkeys, read wherever they are typed, in the
+window in front as well; for a cabinet whose front end keeps the focus
+while the game runs behind it (Escape then quits the game). The keys go by
+their place on the keyboard, as with the focus.
 
 **Wheel rotation.** With a wheel, NASCAR Arcade's wheel goes from one end
 to the other over the wheel's whole turn by default. The Controls tab's
