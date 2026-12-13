@@ -162,6 +162,22 @@ test_layout (void)
 	hl::bezel_layout (&l, 1920, 1080, 640, 480, hole_of (240, 0, 240, 0));
 	check_rect ("integer image", l.image, 320, 60, 1280, 960);
 
+	/* Three 4:3 screens side by side on a 16:9 one, room above and below:
+	 * a bezel with one wide screen for them, 1894x492 at 15,270 */
+	settings (hl::ASPECT_ORIGINAL, false);
+	CHECK ("side by side", hl::bezel_layout (&l, 1920, 1080, 1920, 480, hole_of (15, 270, 11, 318)), 1);
+	check_rect ("side by side frame", l.frame, 15, 327, 1894, 474);
+	check_rect ("side by side bezel", l.bezel, 0, 0, 1920, 1080);
+	/* A 4:3 screen's bezel would shrink them: left out, the plain layout */
+	CHECK ("side by side, 4:3 bezel", hl::bezel_layout (&l, 1920, 1080, 1920, 480, hole_of (240, 0, 240, 0)), 0);
+	check_rect ("side by side, 4:3 bezel frame", l.frame, 0, 300, 1920, 480);
+	CHECK ("side by side, 4:3 bezel not drawn", l.bezel[2], 0);
+	/* In a window of their shape, no room */
+	CHECK ("side by side window", hl::bezel_layout (&l, 1920, 480, 1920, 480, hole_of (15, 270, 11, 318)), 0);
+	/* One 4:3 screen on a 5:4 one, a 16:9 bezel: it would shrink it */
+	CHECK ("5:4 screen", hl::bezel_layout (&l, 1280, 1024, 640, 480, hole_of (240, 0, 240, 0)), 0);
+	check_rect ("5:4 screen frame", l.frame, 0, 32, 1280, 960);
+
 	/* No room: a 4:3 window, a stretched display mode, a 16:9 frame in a
 	 * 16:9 window, no screen; the plain layout then */
 	settings (hl::ASPECT_ORIGINAL, false);

@@ -372,9 +372,9 @@ GPU / RENDERING
   widescreen picture squeezed in it; CROP_BARREL's bent edges are not drawn
   with a preset; the window's context is GL 3.1 and the passes GLSL 1.50,
   which Intel's and AMD's drivers may refuse (a 3.3 context would settle
-  it); the larger presets' cost on an Intel UHD, unmeasured; the bezel
-  shows only beside a frame narrower than the window, not above or below
-  one; a game's bezel picture is read once, at its start.
+  it); the larger presets' cost on an Intel UHD, unmeasured; a
+  game's bezel picture is read once, at its start, and has one screen (not
+  one a monitor of the cabinet's).
 - BRAVEFF on this PC's Intel UHD (driver 32.0.101.6881): about once in 5000
   to 25000 frames the driver can allocate nothing more (GL_OUT_OF_MEMORY in
   BufferData, then FenceSync) and crashes in igxelpicd64.dll. Not seen on

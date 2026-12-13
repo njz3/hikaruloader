@@ -551,8 +551,8 @@ msgid "Bezel"
 msgstr "Bezel (habillage)"
 
 #: src/ui/ui_common.cpp
-msgid "Around the picture where the window is wider than its frame: black, the picture's own edges blurred and dimmed, or the game's bezel picture with the game in its screen. The pictures are Batocera's: artwork\\bezels\\<set>.png beside the program and its <set>.info (where the screen is; else the picture's see-through middle), a clone taking its parent's, else default.png; black without any."
-msgstr "Autour de l'image, là où la fenêtre est plus large que son cadre : du noir, les bords de l'image elle-même floutés et assombris, ou l'image de bezel du jeu, le jeu dans son écran. Les images sont au format de Batocera : artwork\\bezels\\<set>.png à côté du programme et son <set>.info (où est l'écran ; sinon le milieu transparent de l'image), un clone prenant celles de son parent, sinon default.png ; du noir sans aucune."
+msgid "Around the picture where the window is larger than its frame: black, the picture's own edges blurred and dimmed, or the game's bezel picture with the game in its screen. The pictures are Batocera's: artwork\\bezels\\<set>.png beside the program and its <set>.info (where the screen is; else the picture's see-through middle), a clone taking its parent's, else default.png; black without any."
+msgstr "Autour de l'image, là où la fenêtre est plus grande que son cadre : du noir, les bords de l'image elle-même floutés et assombris, ou l'image de bezel du jeu, le jeu dans son écran. Les images sont au format de Batocera : artwork\\bezels\\<set>.png à côté du programme et son <set>.info (où est l'écran ; sinon le milieu transparent de l'image), un clone prenant celles de son parent, sinon default.png ; du noir sans aucune."
 
 #: src/ui/ui_common.cpp
 msgid "Vertical sync"

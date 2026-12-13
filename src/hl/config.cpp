@@ -1196,13 +1196,14 @@ Config::write (FILE *fp) const
 	         "# out). Default: %.1f\n", def.draw_distance);
 	fprintf (fp, "DRAW_DISTANCE = %.1f\n", cfg->draw_distance);
 	fprintf (fp,
-	         "\n# Around the picture where the window is wider than its frame: OFF,\n"
+	         "\n# Around the picture where the window is larger than its frame: OFF,\n"
 	         "# black; BLUR, the picture's own edges blurred and dimmed; IMAGE, the\n"
 	         "# game's bezel picture in Batocera's format, artwork/bezels/<set>.png\n"
 	         "# and <set>.info (the screen's place in it; without, where the picture\n"
 	         "# is see-through), a clone taking its parent's, else\n"
 	         "# artwork/bezels/default.png; black without any. The game's picture goes\n"
-	         "# in the bezel's screen, as ASPECT_RATIO places it. Taken at once.\n"
+	         "# in the bezel's screen, as ASPECT_RATIO places it. Around screens side\n"
+	         "# by side, a bezel whose screen is about as wide. Taken at once.\n"
 	         "# Default: %s\n", bezel_names[def.bezel]);
 	fprintf (fp, "BEZEL = %s\n", bezel_names[cfg->bezel]);
 

@@ -141,7 +141,7 @@ enum ScaleFilter {
 	NUM_FILTERS
 };
 
-/* BEZEL: what is around the picture where the window is wider than its
+/* BEZEL: what is around the picture where the window is larger than its
  * frame (hl/bezel.h) */
 enum BezelMode {
 	BEZEL_OFF,	/* black, as before */

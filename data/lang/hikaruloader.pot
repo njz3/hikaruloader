@@ -548,7 +548,7 @@ msgid "Bezel"
 msgstr ""
 
 #: src/ui/ui_common.cpp
-msgid "Around the picture where the window is wider than its frame: black, the picture's own edges blurred and dimmed, or the game's bezel picture with the game in its screen. The pictures are Batocera's: artwork\\bezels\\<set>.png beside the program and its <set>.info (where the screen is; else the picture's see-through middle), a clone taking its parent's, else default.png; black without any."
+msgid "Around the picture where the window is larger than its frame: black, the picture's own edges blurred and dimmed, or the game's bezel picture with the game in its screen. The pictures are Batocera's: artwork\\bezels\\<set>.png beside the program and its <set>.info (where the screen is; else the picture's see-through middle), a clone taking its parent's, else default.png; black without any."
 msgstr ""
 
 #: src/ui/ui_common.cpp

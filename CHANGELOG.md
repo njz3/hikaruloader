@@ -5,6 +5,15 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
+In preparation
+--------------
+
+- A bezel (`BEZEL = IMAGE`) shows around three screens side by side on one
+  monitor too (F355 Challenge on 4 boards, full screen), where the room is
+  above and below the picture: one whose screen is about as wide as the
+  three together. The log says why a bezel does not show.
+
+
 0.8.20 (2026-12-07)
 -------------------
 

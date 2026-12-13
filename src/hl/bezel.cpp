@@ -111,13 +111,19 @@ bezel_find_hole (const uint8_t *rgba, int w, int h, BezelHole *hole)
 	return true;
 }
 
+/* With room only above and below the frame, the least share of its size the
+ * frame keeps in the bezel's screen: a bezel made for three screens in a row
+ * shows around them, a 4:3 one does not shrink them */
+static const double LEAST_KEPT = 0.9;
+
 bool
 bezel_layout (ScreenLayout *l, int tw, int th, int pw, int ph, const BezelHole &hole)
 {
 	screen_layout (l, tw, th, pw, ph);
-	/* Only beside a frame narrower than the window: a stretched display
-	 * mode, or a frame as wide, leaves no room */
-	if (hole.w <= 0.0 || hole.h <= 0.0 || hole.bezel_w <= 0 || hole.bezel_h <= 0 || l->frame[2] >= tw)
+	/* Only around a frame smaller than the window: a stretched display
+	 * mode, or a frame of the window's shape, leaves no room */
+	bool beside = l->frame[2] < tw, above = l->frame[3] < th;
+	if (hole.w <= 0.0 || hole.h <= 0.0 || hole.bezel_w <= 0 || hole.bezel_h <= 0 || (!beside && !above))
 		return false;
 
 	/* The bezel as large as the target holds it, in its middle; from the
@@ -137,6 +143,8 @@ bezel_layout (ScreenLayout *l, int tw, int th, int pw, int ph, const BezelHole &
 	/* The picture in the hole, as in a window of its size; then to the
 	 * target's pixels, from its bottom left */
 	screen_layout (&in, x1 - x0, y1 - y0, pw, ph);
+	if (!beside && in.frame[2] < l->frame[2] * LEAST_KEPT)
+		return false;
 	in.frame[0] += x0;
 	in.frame[1] += th - y1;
 	in.image[0] += x0;
@@ -158,6 +166,8 @@ static struct {
 	/* Read once a game: the picture, or none */
 	bool looked;
 	std::shared_ptr<const BezelImage> image;
+	/* Why it does not show, said once a game each */
+	bool told_no_room, told_too_small;
 } game;
 
 void
@@ -167,6 +177,7 @@ Bezel::set_game (const char *set, const char *parent)
 	game.parent = parent ? parent : "";
 	game.looked = false;
 	game.image.reset ();
+	game.told_no_room = game.told_too_small = false;
 }
 
 std::string
@@ -245,10 +256,21 @@ Bezel::layout (ScreenLayout *l, int tw, int th, int pw, int ph)
 {
 	std::shared_ptr<const BezelImage> picture;
 
-	if (Config::get ()->bezel == BEZEL_IMAGE && (picture = image ()))
-		bezel_layout (l, tw, th, pw, ph, picture->hole);
-	else
+	if (Config::get ()->bezel != BEZEL_IMAGE || !(picture = image ())) {
 		screen_layout (l, tw, th, pw, ph);
+		return;
+	}
+	if (bezel_layout (l, tw, th, pw, ph, picture->hole))
+		return;
+
+	bool no_room = l->frame[2] >= tw && l->frame[3] >= th;
+	bool &told = no_room ? game.told_no_room : game.told_too_small;
+	if (!told) {
+		told = true;
+		HL_PRINT ("BEZEL: not shown in a window of %dx%d: %s", tw, th, no_room ?
+		          "the game fills it, no room around" :
+		          "its screen is too small for the game, as wide as the window");
+	}
 }
 
 } /* namespace hl */

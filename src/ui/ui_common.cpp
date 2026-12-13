@@ -370,10 +370,10 @@ void drawDisplayTab()
     wrappedNote(tr("Sharp pixels: square and crisp, but uneven unless the picture is enlarged a whole number of times. Smooth: down to "
                    "240 rows (a CRT), each one the mean of two, where Sharp pixels drops one in two (thin lines, small texts)."));
 
-    // BEZEL: what is around the picture where the window is wider than its frame (hl/bezel.h): read at each frame
+    // BEZEL: what is around the picture where the window is larger than its frame (hl/bezel.h): read at each frame
     const char *bezelLabels[] = {tr("Off (black)"), tr("The picture's edges, blurred"), tr("The game's bezel picture")};
     ImGui::Combo(tr("Bezel"), &cfg->bezel, bezelLabels, IM_ARRAYSIZE(bezelLabels));
-    wrappedNote(tr("Around the picture where the window is wider than its frame: black, the picture's own edges blurred and dimmed, "
+    wrappedNote(tr("Around the picture where the window is larger than its frame: black, the picture's own edges blurred and dimmed, "
                    "or the game's bezel picture with the game in its screen. The pictures are Batocera's: artwork\\bezels\\<set>.png "
                    "beside the program and its <set>.info (where the screen is; else the picture's see-through middle), a clone "
                    "taking its parent's, else default.png; black without any."));

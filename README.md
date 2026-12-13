@@ -507,10 +507,10 @@ stretched display mode, `SCALE_FILTER` is read as `SCALING_FILTER`, and
   the wider view from the next time it computes its own.
 - *Draw distance* (x1 to x4): the scenery's detailed models and its fog go
   that many times farther. What a game leaves out itself is not drawn.
-- *Bezel* (`BEZEL`): what is around the picture where the window is wider
-  than its frame (a 4:3 game on a 16:9 screen). *Off*, black; *the
-  picture's edges, blurred* (`BLUR`), its own edges spread over the sides,
-  blurred and dimmed; *the game's bezel picture* (`IMAGE`), a picture laid
+- *Bezel* (`BEZEL`): what is around the picture where the window is larger
+  than its frame (a 4:3 game on a 16:9 screen, three screens side by
+  side). *Off*, black; *the picture's edges, blurred* (`BLUR`), its own
+  edges spread over the sides, blurred and dimmed; *the game's bezel picture* (`IMAGE`), a picture laid
   over the window with the game in its screen, placed there as the aspect
   ratio's settings place it in a window of the screen's size. The
   pictures are in Batocera's format, yours to put in `artwork\bezels\`
@@ -518,7 +518,11 @@ stretched display mode, `SCALE_FILTER` is read as `SCALING_FILTER`, and
   its screen is (`width`, `height`, `left`, `top`, `right`, `bottom`, in
   pixels); without the `.info`, the screen is the picture's see-through
   middle. A clone without its own takes its parent's; `default.png` serves
-  the others; without any, black. None is shipped.
+  the others; without any, black. None is shipped. Around three screens
+  side by side on one monitor (F355 Challenge on 4 boards), the bezel needs
+  one wide screen for the three, about as wide as the picture; a bezel made
+  for a 4:3 screen is left out there, as it would shrink them. The log says
+  why a bezel does not show.
 
 **Enhancements.** Beyond the board's own picture, all off by default; each
 takes effect at once (`[Enhancements]` in `hikaruloader.ini`).

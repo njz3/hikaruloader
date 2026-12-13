@@ -32,7 +32,7 @@
 namespace hl {
 
 /* BEZEL = IMAGE ([Display]): a picture laid over the window where it is
- * wider than the frame, the game's picture in its screen. Batocera's
+ * larger than the frame, the game's picture in its screen. Batocera's
  * format: artwork/bezels/<set>.png, and <set>.info beside it giving the
  * screen's place; a clone without its own takes its parent's, a game
  * without any artwork/bezels/default.png. The drawing is
@@ -58,11 +58,13 @@ bool	 bezel_parse_info (const char *json, int bezel_w, int bezel_h, BezelHole *h
 bool	 bezel_find_hole (const uint8_t *rgba, int w, int h, BezelHole *hole);
 
 /* screen_layout () in a target of tw x th for a picture of pw x ph, then,
- * when the target is wider than its frame and the hole is there, the
+ * when the target is larger than its frame and the hole is there, the
  * bezel's picture fitted to the target (as large as it holds it, in the
  * middle) in l->bezel, and the picture laid out in its hole as
- * screen_layout () lays it out in a window of the hole's size. True when
- * the bezel shows */
+ * screen_layout () lays it out in a window of the hole's size. With room
+ * only above and below the frame (three screens side by side on a 16:9
+ * one), only when the frame keeps nine tenths of its size in the hole.
+ * True when the bezel shows */
 bool	 bezel_layout (ScreenLayout *l, int tw, int th, int pw, int ph, const BezelHole &hole);
 
 /* A bezel's picture, read once: RGBA, top row first, and its hole. Shared
