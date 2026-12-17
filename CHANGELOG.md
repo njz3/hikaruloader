@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.22 (2026-12-17)
+-------------------
 
 - `--version` writes the program's version on one line and quits
   (`hikaruloader 0.8.21 (64-bit)`), for the scripts that check which
