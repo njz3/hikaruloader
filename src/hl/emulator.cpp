@@ -257,6 +257,7 @@ Emulator::load_game (const char *name, const char *log_path)
 
 	from_picker = !name[0];
 	back_to_picker = false;
+	load_error = EXIT_DONE;
 	snprintf (rom_name, sizeof (rom_name), "%s", name);
 
 	while (true) {
@@ -264,8 +265,10 @@ Emulator::load_game (const char *name, const char *log_path)
 
 		if (from_picker &&
 		    !ui::Interface::pick_game (game_list, rom_name, sizeof (rom_name),
-		                               message[0] ? message : NULL))
+		                               message[0] ? message : NULL)) {
+			load_error = EXIT_DONE;
 			return false;
+		}
 
 		entry = game_list->find (rom_name);
 		ui::Interface::show_loading (entry ? entry->description : rom_name);
@@ -273,7 +276,8 @@ Emulator::load_game (const char *name, const char *log_path)
 		Config::get ()->games_dir_in_use (folders, sizeof (folders));
 		game = Game::create (game_list, folders, rom_name, Config::get ()->rom_archive);
 		if (!game) {
-			HL_ERROR ("failed to load '%s': can't load game files", rom_name);
+			load_error = entry ? EXIT_GAME_FILES : EXIT_UNKNOWN_GAME;
+			HL_ERROR ("failed to load '%s': %s", rom_name, entry ? "can't load game files" : "no such game");
 			snprintf (message, sizeof (message), ui::Interface::tr ("%s could not be loaded; see %s."),
 			          entry ? entry->description : rom_name, log_path);
 		} else {
@@ -301,6 +305,7 @@ Emulator::load_game (const char *name, const char *log_path)
 				telemetry::Service::get ().start (mach);
 				return true;
 			}
+			load_error = EXIT_MACHINE;
 			/* A machine it has that did not start (a file it lacks:
 			 * Initial D Ver. 3 Export without its GD-ROM's CHD, the
 			 * log saying which), or one it does not have */

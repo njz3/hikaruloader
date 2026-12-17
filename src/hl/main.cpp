@@ -80,12 +80,29 @@ static const char global_help[] = "Usage: %s [options]\n"
 "			leaving it as it is (also --display-mode <mode>): WINDOW,\n"
 "			FULLSCREEN or BORDERLESS, each also with _STRETCH\n"
 "	-v		Set verbosity (affects debug messages)\n"
-"	-h              Show this help\n";
+"	-h              Show this help\n"
+"	--version	Write the version on one line and quit, nothing started:\n"
+"			hikaruloader <version> (<32|64>-bit), the version as in the\n"
+"			release's zip (hikaruloader 0.8.21 (64-bit))\n"
+"Exit codes: 0 done, 1 command line, 2 unknown game, 3 fatal error,\n"
+"4 game files, 5 machine not started, 6 game list, 7 window, 8 Lua shell,\n"
+"9 state (-l, agent), 10 stopped by an emulation error\n";
 
 static void
 show_help (int argc, char **argv)
 {
 	hl::Log::write (stdout, global_help, argv[0]);
+}
+
+/* --version: one line on stdout, the same for each of the cabinet's
+ * emulators: <program> <version> <edition> (<32|64>-bit), the version as the
+ * release's zip names it; no edition here */
+static int
+print_version (void)
+{
+	printf ("hikaruloader %s (%d-bit)\n", HL_VERSION, (int) (sizeof (void *) * 8));
+	fflush (stdout);
+	return 0;
 }
 
 /* Supermodel's and sm2-emu's flags for the agent mode, which getopt () cannot
@@ -97,6 +114,7 @@ is_agent_flag (const char *arg)
 	       !strcmp (arg, "-agent-show") || !strcmp (arg, "--agent-show");
 }
 
+/* 0 to go on, 1 when the help was asked for, -1 for an option refused */
 static int
 parse_global_opts (int argc, char **argv)
 {
@@ -109,6 +127,9 @@ parse_global_opts (int argc, char **argv)
 	for (i = 0; i < argc && num < (int) NUMELEM (args) - 1; i++) {
 		if (i > 0 && is_agent_flag (argv[i]))
 			options.agent = true;
+		/* Answered at the start (main) */
+		else if (i > 0 && !strcmp (argv[i], "--version"))
+			;
 		/* Taken at the start (resolve_write_dir) */
 		else if (i > 0 && (words = hl::Paths::write_dir_option (argc, argv, i, NULL)))
 			i += words - 1;
@@ -171,10 +192,12 @@ parse_global_opts (int argc, char **argv)
 		case 'v':
 			hl_verbosity = 1;
 			break;
+		case 'h':
+			show_help (argc, argv);
+			return 1;
 		default:
 			HL_ERROR ("unrecognized option '%c'", opt);
 			/* fall-through */
-		case 'h':
 		case '?':
 			show_help (argc, argv);
 			return -1;
@@ -245,6 +268,11 @@ main (const int argc, char **argv)
 	int status = 0;
 	int i;
 
+	/* Before anything: no log, no settings read */
+	for (i = 1; i < argc; i++)
+		if (!strcmp (argv[i], "--version"))
+			return print_version ();
+
 	if (!base)
 		base = SDL_strdup ("./");
 	hl::Paths::set_base (base);
@@ -287,8 +315,11 @@ main (const int argc, char **argv)
 			          hl::Paths::write_dir_error ().c_str ());
 	}
 
-	if (parse_global_opts (argc, argv))
+	/* -h: the help, and done; an option refused: an error for the scripts */
+	if ((i = parse_global_opts (argc, argv)) != 0) {
+		status = i < 0 ? hl::EXIT_COMMAND_LINE : hl::EXIT_DONE;
 		goto fail;
+	}
 
 	/* With a write directory, its copy, made from the one beside the
 	 * program when it has none; that one read, never written, when the
@@ -309,6 +340,7 @@ main (const int argc, char **argv)
 			HL_ERROR ("unknown display mode '%s': WINDOW, FULLSCREEN or BORDERLESS, each also with _STRETCH",
 			          options.display_mode);
 			show_help (argc, argv);
+			status = hl::EXIT_COMMAND_LINE;
 			goto fail;
 		}
 		HL_PRINT ("display mode for this start: %s", options.display_mode);
@@ -322,11 +354,13 @@ main (const int argc, char **argv)
 		if (!options.rom_name[0]) {
 			HL_ERROR ("-z needs the name of the game (-r)");
 			show_help (argc, argv);
+			status = hl::EXIT_COMMAND_LINE;
 			goto fail;
 		}
 		archive = hl::Archive::open (options.rom_archive);
 		if (!archive) {
 			HL_ERROR ("cannot read the archive '%s' (a .zip or a .7z)", options.rom_archive);
+			status = hl::EXIT_GAME_FILES;
 			goto fail;
 		}
 		delete archive;
@@ -340,6 +374,7 @@ main (const int argc, char **argv)
 	emulator = new hl::Emulator ();
 	if (!emulator->load_game_list (base)) {
 		HL_ERROR ("failed to load the game list");
+		status = hl::EXIT_GAME_LIST;
 		goto fail;
 	}
 
@@ -358,8 +393,10 @@ main (const int argc, char **argv)
 		return 0;
 	}
 
-	if (hl::Window::open (640 * cfg->window_scale, 480 * cfg->window_scale))
+	if (hl::Window::open (640 * cfg->window_scale, 480 * cfg->window_scale)) {
+		status = hl::EXIT_WINDOW;
 		goto fail;
+	}
 	hl::Pointers::init (hl::Window::sdl_window ());
 	if (!ui::Interface::init (hl::Window::sdl_window ()))
 		HL_ERROR ("could not start the interface");
@@ -377,8 +414,10 @@ main (const int argc, char **argv)
 	//signal (SIGINT,  finalize);
 	//signal (SIGKILL, finalize);
 
-	if (!emulator->load_game (options.rom_name, path))
+	if (!emulator->load_game (options.rom_name, path)) {
+		status = emulator->load_error;
 		goto fail;
+	}
 
 next_game:
 	emulator->mach->reset (hl::RESET_HARD);
@@ -397,7 +436,7 @@ next_game:
 		}
 		if (failed && options.agent) {
 			HL_ERROR ("agent: stopping, the state asked for with -l cannot be loaded");
-			status = 1;
+			status = hl::EXIT_STATE;
 			goto fail;
 		}
 	}
@@ -411,8 +450,10 @@ next_game:
 		fclose (fp);
 	if (!emulator->shell &&
 	    (options.shell_port || has_init || options.script[0] || options.agent)) {
-		if (!emulator->open_shell (options.shell_port))
+		if (!emulator->open_shell (options.shell_port)) {
+			status = hl::EXIT_SHELL;
 			goto fail;
+		}
 		if (has_init)
 			emulator->shell->run_file (init_path.c_str ());
 		if (options.script[0])
@@ -424,6 +465,8 @@ next_game:
 	SDL_ShowCursor (cfg->hide_cursor ? SDL_DISABLE : SDL_ENABLE);
 	HL_PRINT ("Running");
 	emulator->run (options.num_frames);
+	/* Left while an emulation error stopped the game */
+	status = emulator->crashed ? hl::EXIT_STOPPED : hl::EXIT_DONE;
 
 	/* Escape in a game from the picker: the picker again, then its next
 	 * game; the states and options of the command line were the first's */
@@ -433,9 +476,12 @@ next_game:
 		options.start_state = -1;
 		if (emulator->load_game ("", path))
 			goto next_game;
+		status = emulator->load_error;
 	}
 
 fail:
 	SDL_free (base);
+	if (status != hl::EXIT_DONE)
+		HL_PRINT ("exit code %d", status);
 	return status;
 }

@@ -5,6 +5,19 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
+In preparation
+--------------
+
+- `--version` writes the program's version on one line and quits
+  (`hikaruloader 0.8.21 (64-bit)`), for the scripts that check which
+  version is installed.
+- The program's exit code says why it ended (README, "Command line"): 0
+  done, 1 the command line, 2 an unknown game, 4 its files, 5 its machine,
+  6 the game list, 7 the window, 8 the Lua shell, 9 the state in agent
+  mode, 10 an emulation error; 3 stays a fatal error. Each ended with 0
+  before, an unknown option too.
+
+
 0.8.21 (2026-12-13)
 -------------------
 

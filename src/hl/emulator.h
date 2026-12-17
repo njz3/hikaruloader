@@ -30,6 +30,23 @@
 
 namespace hl {
 
+/* The program's exit codes, one a kind of failure, for the scripts that start
+ * it (README, "Command line"). 3 is not ours to give: it is what abort ()
+ * leaves on Windows, after HL_ABORT's "FATAL" in the log */
+enum ExitCode {
+	EXIT_DONE = 0,		/* ended as asked: quit, -h, --version, -L... */
+	EXIT_COMMAND_LINE = 1,	/* an option unknown, without its value, wrong */
+	EXIT_UNKNOWN_GAME = 2,	/* -r's set is not in data/games.json */
+	EXIT_FATAL = 3,		/* HL_ABORT, abort () */
+	EXIT_GAME_FILES = 4,	/* the game's files not found or not readable */
+	EXIT_MACHINE = 5,	/* its machine did not start, or is not emulated */
+	EXIT_GAME_LIST = 6,	/* data/games.json not read */
+	EXIT_WINDOW = 7,	/* no window: SDL, OpenGL */
+	EXIT_SHELL = 8,		/* the Lua shell (-s, -x, init.lua, agent) */
+	EXIT_STATE = 9,		/* -l's state not loaded, in agent mode */
+	EXIT_STOPPED = 10,	/* the game was stopped by an emulation error at the end */
+};
+
 class Shell;
 class Agent;
 class Audio;
@@ -66,6 +83,9 @@ public:
 	 * returns when name is empty; back to the picker when it cannot be
 	 * loaded. False when the player quits, or the named game fails. */
 	bool	 load_game (const char *name, const char *log_path);
+	/* Why load_game () failed: an ExitCode, EXIT_DONE when the player
+	 * quit the picker */
+	int	 load_error = 0;
 	/* The screens of the game running, 0 without one */
 	static int game_screens ();
 	/* The game running has a stick whose up and down can be inverted */

@@ -172,6 +172,27 @@ hikaruloader.exe [options]
 | `--display-mode=<mode>`, `--display-mode <mode>` | The display mode for this start, in place of the settings' `DISPLAY_MODE`, which stays as it is in `hikaruloader.ini`: `WINDOW`, `FULLSCREEN` or `BORDERLESS`, each also with `_STRETCH` (`--display-mode=FULLSCREEN`) |
 | `-v` | More messages in the log |
 | `-h` | Shows the options |
+| `--version` | Writes the version on one line and quits, without starting anything: `hikaruloader 0.8.21 (64-bit)`, the version as the release's zip names it (a build between two releases: `0.8.22-dev...`) |
+
+When it ends, the program says how in its exit code (`%ERRORLEVEL%`,
+`$LASTEXITCODE`), for the scripts that start it; the log's last lines say
+more:
+
+| Code | Why |
+|---|---|
+| 0 | Ended as asked: the game or the picker quit, `-h`, `--version`, `-L`, `--find` |
+| 1 | The command line: an option unknown or without its value, a display mode unknown, `-z` without `-r` |
+| 2 | `-r`'s game is not one the program knows (`--find` to look for it) |
+| 3 | A fatal error ("FATAL" in the log) |
+| 4 | The game's files: not found in the games folders, a ROM missing or wrong, `-z`'s archive unreadable |
+| 5 | The game's machine did not start (a file it lacks, such as a GD-ROM's CHD), or is not emulated |
+| 6 | The game list, `data\games.json`, could not be read |
+| 7 | No window: SDL or OpenGL could not start |
+| 8 | The Lua shell could not start (`-s`'s port taken, `-x`, `init.lua`) |
+| 9 | In agent mode, `-l`'s state could not be loaded |
+| 10 | The game was stopped by an emulation error when the program ended |
+
+A crash ends with Windows' own code (`-1073741819`, `0xC0000005`).
 
 For example:
 
