@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.23 (2026-12-19)
+-------------------
 
 - The program no longer holds the folders it was built in (its messages
   name the source files from the sources' folder), and the release script
