@@ -118,6 +118,19 @@ set (HIKARU_SRC
 	src/hl/ioboard.cpp
 	src/mach/gaelco/gaelco-gpu.cpp)
 
+# The builder's folders out of the program: __FILE__ (the messages', the
+# asserts') from the sources' root, "\src\hl\state.cpp" (the .pdb's, at the
+# program's own target). The root with / too, as vcpkg's headers are given;
+# without its last separator, which would escape a quote.
+# tools/make_release.py refuses a program that still holds one
+if (MSVC)
+	file (TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" HL_ROOT_NATIVE)
+	file (TO_NATIVE_PATH "${CMAKE_BINARY_DIR}" HL_BUILD_NATIVE)
+	foreach (folder "${HL_BUILD_NATIVE}" "${CMAKE_BINARY_DIR}" "${HL_ROOT_NATIVE}" "${CMAKE_SOURCE_DIR}")
+		add_compile_options ("$<$<COMPILE_LANGUAGE:C,CXX>:/d1trimfile:${folder}>")
+	endforeach ()
+endif ()
+
 # RelWithDebInfo as fast as Release, its symbols kept (the debugger's, the
 # profiler's): MSVC's inlines there only what is marked inline (/Ob1) and
 # links incrementally, through a jump at each call (the ARM7 interpreter's
@@ -219,6 +232,10 @@ add_executable (hikaruloader ${HIKARU_SRC} ${UI_SRC}
 	src/hl/emulator.cpp src/hl/server.cpp src/hl/ringlink.cpp src/hl/shell.cpp src/hl/agent.cpp
 	src/hl/telemetry.cpp src/hl/telemetry-games.cpp src/hl/ffb-effects.cpp
 	src/hl/main.cpp)
+if (MSVC)
+	# Its .pdb by its name alone, written out: CMake doubles %_PDB%'s signs
+	target_link_options (hikaruloader PRIVATE /PDBALTPATH:hikaruloader.pdb)
+endif ()
 target_include_directories (hikaruloader PRIVATE 3rdparty/imgui_backends ${STB_INCLUDE_DIRS})
 target_link_libraries (hikaruloader PRIVATE hl imgui::imgui lua)
 if (WIN32)

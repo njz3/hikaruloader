@@ -200,7 +200,8 @@ python tools/make_release.py
 
 checks that the build is a release (its version, see "Versions and releases"
 in [DEVELOPMENT.md](DEVELOPMENT.md)), that the program carries that version
-and needs no DLL but Windows' own, then makes
+and needs no DLL but Windows' own, that no file names the builder's
+folders, then makes
 `dist\hikaruloader-<version>-win64.zip` and its SHA-256: the program, its
 `data\`, `README.md`, `INSTALL.md`, `CHANGELOG.md` and `LICENSE` (not `TODO.md`),
 in a folder `hikaruloader-<version>\`, and none of the `.ini`, `.log`,

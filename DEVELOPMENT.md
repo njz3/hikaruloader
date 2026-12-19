@@ -385,7 +385,8 @@ A release:
 2. Commit, then tag that commit `vX.Y.Z` (`git tag -a v0.1.0 -m "..."`).
 3. Build it static (INSTALL.md, chapter 2, step 6), then
    `python tools/make_release.py`: `dist\hikaruloader-X.Y.Z-win64.zip` and
-   its `.sha256`. It refuses a development snapshot.
+   its `.sha256`. It refuses a development snapshot, and a program that
+   holds the builder's folders (CMakeLists.txt, `/d1trimfile`).
 4. Unzip it into an empty folder, start a game or two from there; then
    push the commit and the tag, and publish the zip and its `.sha256`
    (`gh release create vX.Y.Z dist\hikaruloader-X.Y.Z-win64.zip ...

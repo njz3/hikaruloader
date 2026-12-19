@@ -11,8 +11,9 @@ holding the program, its data/ and the documents, and its SHA-256 beside it.
 The README's pictures, left out, are taken from GitHub at the release's tag.
 
 It checks first that the build is a release (a tag vX.Y.Z on a clean commit,
-or HL_FORCE_VERSION for a trial), that the program carries that version, and
-that it needs no DLL but Windows' own (a static build).
+or HL_FORCE_VERSION for a trial), that the program carries that version,
+that it needs no DLL but Windows' own (a static build), and that no file
+names a folder of the builder's (C:\\Users\\...).
 
 Usage: python tools/make_release.py [--build build-static] [--config Release]
                                      [--out dist] [--allow-dev]"""
@@ -103,6 +104,17 @@ def pe_imports(path):
     return names
 
 
+def builder_paths(data):
+    """The paths in a file's bytes under a user's folder or the sources',
+    in 8-bit and UTF-16 text, with / or \\ (__FILE__, the .pdb's)"""
+    roots = [r"[A-Za-z]:[\\/]+Users[\\/]+[^\\/<>%\s]", r"[\\/]+".join(re.escape(p) for p in re.split(r"[\\/]+", ROOT))]
+    found = []
+    for text in (data.decode("latin-1"), data.decode("utf-16-le", "replace"), data[1:].decode("utf-16-le", "replace")):
+        for root in roots:
+            found += re.findall("(?:%s)[ -~]*" % root, text, re.IGNORECASE)
+    return sorted(set(found))
+
+
 def pe_version(path):
     """The ProductVersion string of the program's version resource"""
     data = open(path, "rb").read()
@@ -157,6 +169,10 @@ def main():
             path = os.path.join(folder, n)
             files.append((path, os.path.relpath(path, bindir).replace(os.sep, "/")))
     files += [(os.path.join(ROOT, doc), doc) for doc in DOCS]
+    for path, arcname in files:
+        paths = builder_paths(open(path, "rb").read())
+        if paths:
+            fail("%s names %d of the builder's folders, such as %s" % (arcname, len(paths), paths[0]))
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for path, arcname in files:
             if arcname == "README.md":
