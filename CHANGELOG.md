@@ -5,6 +5,15 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
+In preparation
+--------------
+
+- Club Kart: European Session (`clubkrt`, `clubk2k3`) and The King of Route
+  66 (`kingrt66`, `kingrt66p`) start in free play; they asked for coins.
+  Settings saved before stay as they are, and COIN ASSIGNMENTS, in the test
+  menu (F2), brings the coins back. Club Kart Prize keeps its coins.
+
+
 0.8.23 (2026-12-19)
 -------------------
 

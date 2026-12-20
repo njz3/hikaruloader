@@ -701,7 +701,12 @@ channel n at 2n), checked in the game's JVS TEST screen.
   test menu, VOLUME SETTING, the wheel and the pedals pushed to their ends,
   EXIT; the game writes the record and its CRCs, and the nvram's `MIEE`
   block is the file. The BIOS's part (0 to 35) is a new cabinet's, rewritten
-  from the settings at each start.
+  from the settings at each start, but for free play: COIN ASSIGNMENTS 27,
+  1A at byte 9 and its copy at 27, the CRC at 0 and 18 worked out again
+  (`kingrt66`, `kingrt66p`, `clubkrt`, `clubk2k3`, as `sgdrvsim`). Not Club
+  Kart Prize's: its coins go through the hopper board, 1A changes nothing;
+  the hopper's own free play (`SwpHopper`, `free_play`) shows FREE PLAY, but
+  Start then begins no game (why is not known).
 - Without those files the backup RAM starts zeroed, as every emulated memory
   (`hl::Buffer::create`): those under 64 KB came from the heap, the NAOMI's
   SRAM of 32 KB among them, and held what it left there until 0.8.8; the

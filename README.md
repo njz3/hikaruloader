@@ -354,7 +354,9 @@ whole range too, where the factory's took nothing below a fifth and all
 from three quarters (the game keeps a small dead band at each end); for
 settings saved before, its VOLUME SETTING: on ACCEL, Test with the pedal
 up, then Test with it down; the same on BRAKE; the game saves them as its
-test menu is left.
+test menu is left. The King of Route 66 and Club Kart: European Session
+(`clubkrt`, `clubk2k3`) also start in free play: COIN ASSIGNMENTS, in the
+test menu, for coins. Club Kart Prize takes coins.
 
 **Star Wars: Racer Arcade's levers.** The cabinet has two levers, each the
 thrust of one of the pod's engines, pushed forward: even, the pod goes
