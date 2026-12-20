@@ -259,6 +259,7 @@ private:
 	bool oit_buffers (unsigned w, unsigned h);
 	void destroy_oit ();
 	void draw_translucent_per_pixel ();
+	const std::vector<Batch> &sorted_translucent (const Scene &scene);
 	void draw_translucent_volumes ();
 	void write_back (const Draw &d, Target &t);
 	static bool read_vram (Holly *holly, Frame &f);
@@ -319,6 +320,14 @@ private:
 	/* The vertices' 2D marks while the view turns (draw_scene ()) */
 	GLuint flag_vbo;
 	std::vector<uint8_t> flags;
+	/* sorted_translucent ()'s, kept from frame to frame */
+	std::vector<Batch> sorted;
+	struct SortTriangle {
+		float z;
+		uint32_t at;		/* in its batch */
+		uint32_t batch;
+	};
+	std::vector<SortTriangle> sort_triangles;
 	/* The middle board's scene in the side screens' views (View::strips),
 	 * being drawn: its HUD left out (vs_src) */
 	bool strip_pass = false;

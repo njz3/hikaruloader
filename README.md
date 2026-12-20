@@ -500,8 +500,8 @@ stretched display mode, `SCALE_FILTER` is read as `SCALING_FILTER`, and
   on by default): smoke, glass, flames and lights blended from the farthest
   at each pixel, as the board does, right where they cross. It needs a card
   with OpenGL 4.3 and no MSAA; off, or without them, each mesh is sorted as
-  a whole, lighter for a weak graphics card. The Gaelco games' too (their
-  chip sorts them so); off, each of their triangles is sorted whole.
+  a whole, lighter for a weak graphics card. The NAOMI and Gaelco games' too
+  (their chips sort them so); off, each of their triangles is sorted whole.
 - *NAOMI 2 geometry and lighting* (formerly *NAOMI 2 lighting*,
   `ELAN_LIGHTING`): the vertices of the NAOMI 2 games (Club Kart, Initial
   D, Virtua Fighter 4...) put in the view, on the screen and lit by the

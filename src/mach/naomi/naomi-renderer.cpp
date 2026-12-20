@@ -309,7 +309,7 @@ void main ()
  *    The pass empties the heads for the next frame.
  *
  * The buffer, 2 fragments a pixel at first, grows when a frame fills it.
- * Without it, each triangle is sorted whole (sort_translucent ()), and the
+ * Without it, each triangle is sorted whole (sorted_translucent ()), and the
  * translucent volumes are not applied: all those polygons are in area 0.
  */
 
@@ -1750,8 +1750,10 @@ BoardRenderer::setup ()
 		u_triangles_base = glGetUniformLocation (elan_triangles_program, "u_base");
 	}
 	glGenBuffers (6, elan_buffers);
-	u_light_count = glGetUniformLocation (light_program, "u_count");
-	u_color_count = glGetUniformLocation (color_program, "u_count");
+	if (light_program)
+		u_light_count = glGetUniformLocation (light_program, "u_count");
+	if (color_program)
+		u_color_count = glGetUniformLocation (color_program, "u_count");
 	glGenBuffers (5, light_buffers);
 	gpu_geometry = light_program && color_program && elan_points_program && elan_triangles_program;
 	if (light_program && color_program)
@@ -2648,7 +2650,7 @@ BoardRenderer::draw_scene (const Draw &d, Target &t, bool to_texture)
 		draw_translucent_per_pixel ();
 	else {
 		gl_forget ();
-		for (const Batch &b : scene.batches[LIST_TRANSLUCENT])
+		for (const Batch &b : d.presort ? scene.batches[LIST_TRANSLUCENT] : sorted_translucent (scene))
 			draw_batch (program, d, b, false, sx, sy);
 		gl_forget ();
 	}
@@ -5846,6 +5848,11 @@ BoardRenderer::oit_buffers (unsigned w, unsigned h)
 	if (!oit.max_nodes || !same)
 		oit.max_nodes = std::min ((uint32_t) (w * h * 2), OIT_MAX_NODES);
 
+	/* The errors left by others, read below as this buffer's: a driver
+	 * whose lighting programs did not link left one (Intel HD 4600) */
+	for (int n = 0; n < 16 && glGetError () != GL_NO_ERROR; n++)
+		;
+
 	std::vector<uint32_t> zeros ((size_t) w * h, 0);
 	glGenTextures (1, &oit.heads);
 	glBindTexture (GL_TEXTURE_2D, oit.heads);
@@ -5898,6 +5905,61 @@ BoardRenderer::oit_buffers (unsigned w, unsigned h)
 	HL_PRINT ("naomi: translucency sorted at each pixel: %ux%u, %u fragments (%u MB)",
 	          w, h, oit.max_nodes, (unsigned) ((uint64_t) oit.max_nodes * 16 >> 20));
 	return true;
+}
+
+/*
+ * The translucent batches without the buffer (see "Translucency"), in the
+ * chip's auto-sort: each triangle whole, from the farthest (its 1/W summed at
+ * its three vertices), the list's order where they tie (a text over its box),
+ * each greater or equal against the opaque ones as the chip has them. The
+ * scene's vertices stay where they are: a batch a run of triangles in a row.
+ * The graphics card's Elan vertices (ELAN_LIGHTING GPU) are not known here:
+ * their batches first, in the list's order.
+ */
+const std::vector<Batch> &
+BoardRenderer::sorted_translucent (const Scene &scene)
+{
+	const std::vector<Batch> &list = scene.batches[LIST_TRANSLUCENT];
+
+	sort_triangles.clear ();
+	sorted.clear ();
+	for (uint32_t i = 0; i < (uint32_t) list.size (); i++) {
+		const Batch &b = list[i];
+
+		if (b.elan) {
+			sorted.push_back (b);
+			continue;
+		}
+		for (uint32_t at = 0; at + 3 <= b.count && b.first + at + 3 <= scene.vertices.size (); at += 3) {
+			const Vertex *v = &scene.vertices[b.first + at];
+
+			sort_triangles.push_back ({ v[0].z + v[1].z + v[2].z, at, i });
+		}
+	}
+	std::stable_sort (sort_triangles.begin (), sort_triangles.end (),
+	                  [] (const SortTriangle &x, const SortTriangle &y) { return x.z < y.z; });
+	const size_t elan = sorted.size ();
+	uint32_t last_batch = 0;
+
+	for (const SortTriangle &tri : sort_triangles) {
+		const Batch &from = list[tri.batch];
+
+		if (sorted.size () > elan && last_batch == tri.batch && sorted.back ().first + sorted.back ().count ==
+		    from.first + tri.at) {
+			sorted.back ().count += 3;
+			continue;
+		}
+		Batch b = from;
+
+		b.first = from.first + tri.at;
+		b.first1 = from.first1 + tri.at;
+		b.count = 3;
+		/* GEQUAL */
+		b.isp = (b.isp & 0x1FFFFFFFu) | (6u << 29);
+		sorted.push_back (b);
+		last_batch = tri.batch;
+	}
+	return sorted;
 }
 
 /* The translucent batches, sorted at each pixel (see "Translucency") */

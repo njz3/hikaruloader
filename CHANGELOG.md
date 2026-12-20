@@ -5,6 +5,19 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
+In preparation
+--------------
+
+- NAOMI: the translucent polygons, when they are not sorted at each pixel
+  (the option off, or a graphics card that cannot), are sorted by triangle
+  from the farthest, as the board does: they were drawn in the order the
+  game sent them, and Club Kart's menus lost their text and pictures to the
+  background, Crazy Taxi's dust and The King of Route 66's icons were wrong.
+- Some graphics cards (Intel HD 4600) whose NAOMI 2 lighting programs did not
+  load were told they had no room to sort the translucent polygons at each
+  pixel, a false alarm: they sort them there again.
+
+
 0.8.24 (2026-12-20)
 -------------------
 
