@@ -5,8 +5,8 @@ What each version brings, for those who play. How the versions are numbered
 and released: [DEVELOPMENT.md](DEVELOPMENT.md), "Versions and releases".
 
 
-In preparation
---------------
+0.8.25 (2026-12-20)
+-------------------
 
 - NAOMI: the translucent polygons, when they are not sorted at each pixel
   (the option off, or a graphics card that cannot), are sorted by triangle
